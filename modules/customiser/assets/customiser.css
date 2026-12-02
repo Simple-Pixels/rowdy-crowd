@@ -153,6 +153,16 @@
 }
 
 .rc-custom .rc-custom__missing button { min-height: 44px; padding: 10px 22px !important; background: var(--rc-pink) !important; color: #fff !important; border: 0 !important; border-radius: 250px !important; }
+.rc-custom__missing-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.rc-custom .rc-custom__missing button.rc-custom__missing-no { background: #fff !important; color: var(--rc-text) !important; border: 1px solid var(--rc-border) !important; }
+.rc-custom .rc-custom__missing button.rc-custom__missing-no:hover { border-color: var(--rc-text) !important; }
+
+/* Colour picker for the custom colour */
+.rc-custom__picker { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+.rc-custom .rc-custom__colour-input { flex: none; width: 48px; height: 48px; padding: 0; background: none; border: 1px solid var(--rc-border); border-radius: 50%; overflow: hidden; cursor: pointer; }
+.rc-custom__colour-input::-webkit-color-swatch-wrapper { padding: 0; }
+.rc-custom__colour-input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.rc-custom__colour-input::-moz-color-swatch { border: 0; border-radius: 50%; }
 
 .rc-custom .rc-custom__thumb.is-missing canvas,
 .rc-custom .rc-custom__thumb.is-missing span { opacity: .35; }
@@ -329,6 +339,18 @@
 .rc-custom .rc-custom__done,
 .rc-custom-notice { padding: 28px; background: #e5f7f6; border: 1px solid var(--c-teal, #00bbb4); border-radius: var(--radius-card, 15px); font-size: 17px; font-weight: 600; line-height: 1.5; }
 .rc-custom-notice { background: var(--c-surface, #fafafa); border-color: var(--c-border, #e0e0e0); }
+
+/* ---------- Opened from a range page: glassware inside the design step ---------- */
+
+.rc-custom__more { background: #fff; border: 1px solid var(--rc-border); border-radius: 12px; }
+.rc-custom .rc-custom__more summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; list-style: none; font-size: 14px; font-weight: 600; line-height: 1.4; cursor: pointer; }
+.rc-custom__more summary::-webkit-details-marker { display: none; }
+.rc-custom__more summary:focus-visible { outline: 3px solid var(--rc-pink); outline-offset: 2px; }
+.rc-custom__more-lines { min-width: 0; overflow-wrap: anywhere; }
+.rc-custom__more-cta { flex: none; color: var(--rc-muted); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.rc-custom__more-cta::before { content: "+"; display: inline-block; margin-right: 6px; text-decoration: none; }
+.rc-custom__more[open] .rc-custom__more-cta::before { content: "\2212"; }
+.rc-custom__more-body { padding: 0 14px 14px; }
 
 /* ---------- One custom design at a time ---------- */
 

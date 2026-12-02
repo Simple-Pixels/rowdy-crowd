@@ -32,7 +32,10 @@ $rowdy_crowd_steps = array(
 				<p class="rc-custom__nomockup" role="status" hidden></p>
 				<div class="rc-custom__missing" role="status" hidden>
 					<p><?php esc_html_e( 'You don’t have any of these in your cart. Would you like to add some?', 'rowdy-crowd' ); ?></p>
-					<button type="button" data-action="add-missing"><?php esc_html_e( 'Yes, add some', 'rowdy-crowd' ); ?></button>
+					<div class="rc-custom__missing-actions">
+						<button type="button" data-action="add-missing"><?php esc_html_e( 'Yes, add some', 'rowdy-crowd' ); ?></button>
+						<button type="button" class="rc-custom__missing-no" data-action="dismiss-missing" hidden></button>
+					</div>
 				</div>
 			</div>
 			<div class="rc-custom__stage-bar">
@@ -52,6 +55,11 @@ $rowdy_crowd_steps = array(
 			<section class="rc-custom__view" data-view="1" hidden>
 				<h3 class="rc-custom__title"><?php esc_html_e( 'Add your design', 'rowdy-crowd' ); ?></h3>
 				<p class="rc-custom__alert" data-role="staff-note" hidden></p>
+				<?php // Only used when the wizard opens from a range page: the glassware list moves in here so more can be added. ?>
+				<details class="rc-custom__more" hidden>
+					<summary><span class="rc-custom__more-lines"></span><span class="rc-custom__more-cta"><?php esc_html_e( 'Add more glassware', 'rowdy-crowd' ); ?></span></summary>
+					<div class="rc-custom__more-body"></div>
+				</details>
 				<div class="rc-custom__tabs" role="group" aria-label="<?php esc_attr_e( 'Design type', 'rowdy-crowd' ); ?>">
 					<button type="button" class="rc-custom__tab" data-mode="upload" aria-pressed="true"><?php esc_html_e( 'Upload artwork', 'rowdy-crowd' ); ?></button>
 					<button type="button" class="rc-custom__tab" data-mode="text" aria-pressed="false"><?php esc_html_e( 'Type a message', 'rowdy-crowd' ); ?></button>
@@ -78,6 +86,7 @@ $rowdy_crowd_steps = array(
 				<span class="rc-custom__label"><?php esc_html_e( 'Print colour', 'rowdy-crowd' ); ?>: <span class="rc-custom__colour-name"></span></span>
 				<div class="rc-custom__swatches" role="group" aria-label="<?php esc_attr_e( 'Print colour', 'rowdy-crowd' ); ?>"></div>
 				<div id="rc-custom-mix" class="rc-custom__mix" hidden>
+				<label class="rc-custom__picker"><input type="color" class="rc-custom__colour-input" value="#000000"><span><?php esc_html_e( 'Pick a colour, or enter CMYK values below', 'rowdy-crowd' ); ?></span></label>
 				<fieldset class="rc-custom__cmyk">
 					<legend class="rc-custom__sr"><?php esc_html_e( 'CMYK', 'rowdy-crowd' ); ?></legend>
 					<?php foreach ( array( 'C', 'M', 'Y', 'K' ) as $rowdy_crowd_channel ) : ?>

@@ -233,6 +233,8 @@ final class Shortcode {
 			'missingColour' => __( 'Your %1$s order is %2$s only. Would you like to add %3$s too?', 'rowdy-crowd' ),
 			/* translators: %s: colour, for example "white". */
 			'missingColourYes' => __( 'Yes, add %s', 'rowdy-crowd' ),
+			/* translators: %s: colour already in the order, for example clear. */
+			'missingColourNo' => __( 'No, preview %s', 'rowdy-crowd' ),
 			'noMockup'      => __( 'Sorry, we don’t have a mockup for this one yet.', 'rowdy-crowd' ),
 			'lockTitle'     => __( 'You already have a custom design in your cart', 'rowdy-crowd' ),
 			'lockBody'      => __( 'Because of how our printer works, we can only process one custom design at a time. Please continue to checkout, or remove your design from the cart to start a new one.', 'rowdy-crowd' ),

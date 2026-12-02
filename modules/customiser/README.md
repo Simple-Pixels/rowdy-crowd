@@ -7,10 +7,10 @@
 ## What it does
 
 - Five glass types, each in Clear and White. Quantities are entered per colour, with the current price each beside the colour. "See bulk pricing" opens the tier table.
-- The preview switches colour with two swatches. From the design step, anything not in the order is faded and offers to be added (back to step 1): a whole glass type, or the other colour of a type that is only ordered in one ("Your Wine Tumbler order is clear only. Would you like to add white too?", which focuses that colour's quantity). Not shown when sending new artwork.
+- The preview switches colour with two swatches. From the design step, anything not in the order is faded and offers to be added (back to step 1): a whole glass type, or the other colour of a type that is only ordered in one ("Your Wine Tumbler order is clear only. Would you like to add white too?", which focuses that colour's quantity). A second button, "No, preview clear", goes back to the colour that is in the order. Not shown when sending new artwork.
 - The minimum order and price tier apply per glass type (both colours added together).
 - One design is printed on every glass, scaled to that glass's print box, in a fixed centred position.
-- Design: upload a PDF, PNG or SVG, or type up to 3 lines (60 characters) in a Google Font. One print colour from swatches, or a custom CMYK mix behind the last swatch (previewed as an on-screen approximation). Design size slider, 70% to 125%.
+- Design: upload a PDF, PNG or SVG, or type up to 3 lines (60 characters) in a Google Font. One print colour from swatches, or a custom colour behind the last swatch: a colour picker plus CMYK fields that stay in step (the picker's RGB is converted to CMYK; previewed as an on-screen approximation). Design size slider, 70% to 125%.
 - Shades of one colour (gradients, tints, greys) are accepted and flattened to solid ink; white is knocked out unless the whole design is white. Uploads are blocked if too small, clearly more than one colour, blank, over the size limit, or (SVG) containing embedded pictures.
 - White print on white glass is blocked.
 - Event date is required and must meet the minimum lead time (Next stays disabled, with a contact link). It also warns inside the longer warning window.
@@ -61,6 +61,10 @@ assets/glasses/
 
 - PDF.js 4.10.38 from cdnjs, loaded only when someone uploads a PDF. Keep it at 4.2.67 or later (earlier releases can run script from a crafted PDF).
 - Google Fonts for the message fonts.
+
+## Opening from a range page
+
+The bulk buy box on each range page (the site's `[rc_bulk_buy]`, in its mu-plugin) has **Add to cart** and **Add your own design**. The second links to the customiser page with the chosen glass, colour and quantity: `/custom-printing/?glass=wine-tumbler&colour=white&qty=120` (glass keys are the ones in `Catalogue`; the link updates as the style or quantity changes). The wizard reads those, starts on the **design step** with that glass in the order, and drops the glassware step from the bar. The glassware list moves into a collapsible row at the top of the design step ("120 × White Wine Tumbler · + Add more glassware") so extra glass types, other colours and quantities can be added without leaving. **Back** returns to the range page. Without the query string the wizard starts on the glassware step as before.
 
 ## How an order flows
 
