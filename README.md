@@ -130,6 +130,7 @@ Module hooks are listed in each module's README (e.g. `rowdy_crowd_region`, `row
 | Version | Notes |
 | --- | --- |
 | 0.7.2 | Customiser: CMYK fields moved behind a custom colour swatch. |
+| 0.10.4 | Customiser: real clear champagne flute photo; colours without a mockup show a "no mockup yet" message over the photo; print position can be set per colour. The design size spacing and a non-sticky preview landed in 0.10.2 and 0.10.3. |
 | 0.10.1 | Customiser polish: glass cards say just the minimum, the review shows a mockup beside each line with no repeated total, the price and "ex GST and freight" share a line, and the last button is "Proceed to checkout" and goes straight to checkout. |
 | 0.10.0 | Customiser: one custom design per cart (overlay with checkout or remove, and a server check), remove links in the review step, the print colour caption is gone, and editing a design from the cart is removed. |
 | 0.9.4 | Customiser settings: several admin recipients, on/off switches for each email, editable wording for the customer emails, link from Print approvals. |

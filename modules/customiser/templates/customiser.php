@@ -29,6 +29,7 @@ $rowdy_crowd_steps = array(
 		<div class="rc-custom__stage">
 			<div class="rc-custom__canvas-wrap">
 				<canvas class="rc-custom__canvas" width="1000" height="1000" role="img"></canvas>
+				<p class="rc-custom__nomockup" role="status" hidden></p>
 				<div class="rc-custom__missing" role="status" hidden>
 					<p><?php esc_html_e( 'You don’t have any of these in your cart. Would you like to add some?', 'rowdy-crowd' ); ?></p>
 					<button type="button" data-action="add-missing"><?php esc_html_e( 'Yes, add some', 'rowdy-crowd' ); ?></button>

@@ -227,6 +227,7 @@ final class Shortcode {
 			'networkError'  => __( 'We could not reach the server. Please check your connection and try again.', 'rowdy-crowd' ),
 			'serverError'   => __( 'Something went wrong. Please try again, or contact us.', 'rowdy-crowd' ),
 			'staffNote'     => __( 'Message from our team', 'rowdy-crowd' ),
+			'noMockup'      => __( 'Sorry, we don’t have a mockup for this one yet.', 'rowdy-crowd' ),
 			'lockTitle'     => __( 'You already have a custom design in your cart', 'rowdy-crowd' ),
 			'lockBody'      => __( 'Because of how our printer works, we can only process one custom design at a time. Please continue to checkout, or remove your design from the cart to start a new one.', 'rowdy-crowd' ),
 			'lockCheckout'  => __( 'Continue to checkout', 'rowdy-crowd' ),

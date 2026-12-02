@@ -21,7 +21,8 @@ final class Catalogue {
 	 * Glass types. `box` is where the design prints, as fractions of the square photo:
 	 * centre x, centre y, maximum width, maximum height.
 	 *
-	 * A colour with `placeholder` => true borrows another colour's photo until its own exists.
+	 * A colour with `placeholder` => true borrows another colour's photo until its own exists (the wizard says so on the
+	 * mockup). A colour may have its own `box` when its photo's glass sits differently.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
@@ -41,7 +42,7 @@ final class Catalogue {
 				'product' => 1192,
 				'box'     => array( 0.5, 0.50, 0.27, 0.32 ),
 				'colours' => array(
-					'clear' => array( 'variation' => 1193, 'image' => 'champagne-flute-white', 'placeholder' => true ),
+					'clear' => array( 'variation' => 1193, 'image' => 'champagne-flute-clear', 'box' => array( 0.5, 0.47, 0.22, 0.3 ) ),
 					'white' => array( 'variation' => 1194, 'image' => 'champagne-flute-white' ),
 				),
 			),
@@ -110,6 +111,7 @@ final class Catalogue {
 					'variation'   => (int) $data['variation'],
 					'image'       => $data['url'] ?? $assets_url . 'glasses/' . $data['image'] . '.webp?ver=' . ROWDY_CROWD_VERSION,
 					'placeholder' => ! empty( $data['placeholder'] ),
+					'box'         => $data['box'] ?? null,
 					'tiers'       => $tiers,
 				);
 			}

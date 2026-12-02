@@ -202,6 +202,7 @@
 			var context = target.getContext( '2d' );
 			var size = target.width;
 			var photo = image( glass.colours[ colour ].image );
+			var box = glass.colours[ colour ].box || glass.box;
 
 			context.clearRect( 0, 0, size, size );
 			if ( ! photo.complete || ! photo.naturalWidth ) {
@@ -212,7 +213,6 @@
 			var mask = activeMask();
 			if ( ! mask ) {
 				if ( 1 === state.step ) {
-					var box = glass.box;
 					context.save();
 					context.setLineDash( [ size / 80, size / 100 ] );
 					context.lineWidth = size / 400;
@@ -224,14 +224,14 @@
 			}
 
 			var art = tint( mask );
-			var scale = Math.min( glass.box[ 2 ] * size / art.width, glass.box[ 3 ] * size / art.height );
+			var scale = Math.min( box[ 2 ] * size / art.width, box[ 3 ] * size / art.height );
 			var width = art.width * scale * state.scale;
 			var height = art.height * scale * state.scale;
-			var left = glass.box[ 0 ] * size - width / 2;
-			var top = glass.box[ 1 ] * size - height / 2;
+			var left = box[ 0 ] * size - width / 2;
+			var top = box[ 1 ] * size - height / 2;
 			var slices = Math.max( 1, Math.ceil( width ) );
 			// How far round the glass the widest design reaches (0 flat, 1 the visible edge).
-			var wrap = Math.min( 0.75, ( width / size ) / glass.box[ 2 ] * 0.7 );
+			var wrap = Math.min( 0.75, ( width / size ) / box[ 2 ] * 0.7 );
 			var edge = Math.asin( wrap );
 
 			context.globalAlpha = 0.94;
@@ -250,6 +250,8 @@
 			paint( canvas, preview.glass, preview.colour );
 			canvas.setAttribute( 'aria-label', fill( text.previewOf, colour.label + ' ' + preview.glass.name ) );
 			$( '.rc-custom__stage-name' ).textContent = preview.glass.name;
+			$( '.rc-custom__nomockup' ).hidden = ! colour.placeholder;
+			$( '.rc-custom__nomockup' ).textContent = text.noMockup;
 
 			root.querySelectorAll( '[data-paint]' ).forEach( function ( thumb ) {
 				var parts = thumb.dataset.paint.split( ':' );
