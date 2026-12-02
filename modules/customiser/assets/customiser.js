@@ -60,9 +60,9 @@
 		var busy = false;
 		var appliers = {};
 		var focusers = {};
-		// Opened from a range page (?glass=&colour=&qty=): starts on the design step with the glassware list tucked inside it.
-		var compact = false;
-		var more = $( '.rc-custom__more' );
+		// True when opened from a range page (?glass=&colour=&qty=): the wizard starts on the design step with that glass in the order,
+		// and otherwise behaves as normal (Back goes to the glassware step).
+		var prefilled = false;
 
 		var images = {};
 		var canvas = $( '.rc-custom__canvas' );
@@ -421,13 +421,23 @@
 						set( Number( input.value ), true );
 					} );
 					// From zero, the first press jumps to whatever is still needed for the minimum.
+					// Bigger steps as the quantity grows, snapped to round numbers (50, 60, 70 ... 200, 250 ... 1,000, 1,100).
+					var stepFor = function ( quantity ) {
+						return quantity < 200 ? 10 : ( quantity < 1000 ? 50 : 100 );
+					};
+
 					plus.addEventListener( 'click', function () {
 						var current = Number( input.value ) || 0;
 						var short = glass.min - typeQuantity( glass );
-						set( current + ( short > 0 ? short : 1 ), true );
+						var step = stepFor( current );
+
+						set( short > 0 ? current + short : ( Math.floor( current / step ) + 1 ) * step, true );
 					} );
 					minus.addEventListener( 'click', function () {
-						set( ( Number( input.value ) || 0 ) - 1, true );
+						var current = Number( input.value ) || 0;
+						var step = stepFor( current - 1 );
+
+						set( Math.max( 0, Math.ceil( current / step ) * step - step ), true );
 					} );
 
 					each[ key ] = el( 'small' );
@@ -913,13 +923,7 @@
 			nextButton.disabled = 2 === state.step && !! problem( 2 );
 			$( '.rc-custom__total strong' ).textContent = current.needsQuote ? text.requestQuote : money( current.total );
 			$( '.rc-custom__total small' ).hidden = current.needsQuote;
-			backButton.hidden = compact ? false : 0 === state.step;
-
-			if ( compact ) {
-				$( '.rc-custom__more-lines' ).textContent = current.lines.map( function ( line ) {
-					return line.count.toLocaleString( 'en-AU' ) + ' × ' + line.glass.colours[ line.colour ].label + ' ' + line.glass.name;
-				} ).join( ', ' ) || text.needGlass;
-			}
+			backButton.hidden = 0 === state.step;
 			nextButton.textContent = revise ? text.sendRevision : ( state.step < 3 ? text.next : ( current.needsQuote ? text.requestQuote : text.addToCart ) );
 			nextButton.disabled = nextButton.disabled || busy;
 
@@ -941,12 +945,6 @@
 
 			var blocked = firstProblemBefore( step );
 			var target = -1 === blocked ? step : blocked;
-
-			// There is no glassware step in this mode: show what is wrong where the glassware list now lives.
-			if ( compact && 0 === target ) {
-				target = 1;
-				more.open = true;
-			}
 
 			var moved = target !== state.step;
 
@@ -982,15 +980,6 @@
 		} );
 
 		backButton.addEventListener( 'click', function () {
-			// From the first screen of a range page visit, Back returns to the range page.
-			if ( compact && 1 === state.step ) {
-				if ( window.history.length > 1 ) {
-					window.history.back();
-				} else {
-					window.location.href = document.referrer || '/';
-				}
-				return;
-			}
 			go( state.step - 1 );
 		} );
 
@@ -1173,17 +1162,6 @@
 			var colour = state.preview.colour;
 			var glassKey = state.preview.glass.key;
 
-			if ( compact ) {
-				more.open = true;
-				card.scrollIntoView( { block: 'center', behavior: window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
-				if ( colourKind ) {
-					focusers[ glassKey ]( colour );
-				} else {
-					card.querySelector( '.rc-custom__add' ).focus( { preventScroll: true } );
-				}
-				return;
-			}
-
 			go( 0 );
 			card.scrollIntoView( { block: 'center', behavior: window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
 			if ( colourKind ) {
@@ -1286,15 +1264,6 @@
 			appliers[ glass.key ]( counts );
 			state.preview = { glass: glass, colour: colour };
 
-			// The glassware list moves into the design step, and the glassware step is dropped from the bar.
-			root.classList.add( 'rc-custom--compact' );
-			more.querySelector( '.rc-custom__more-body' ).appendChild( $( '.rc-custom__glasses' ) );
-			more.hidden = false;
-			root.querySelector( '.rc-custom__steps li' ).hidden = true;
-			root.querySelectorAll( '.rc-custom__steps li:not([hidden]) .rc-custom__num' ).forEach( function ( number, index ) {
-				number.textContent = index + 1;
-			} );
-
 			return true;
 		}
 
@@ -1307,10 +1276,10 @@
 			startRevision();
 		} else {
 			checkCart();
-			compact = startFromRange();
+			prefilled = startFromRange();
 		}
 
-		go( revise || compact ? 1 : 0 );
+		go( revise || prefilled ? 1 : 0 );
 		root.classList.add( 'is-ready' );
 	}
 

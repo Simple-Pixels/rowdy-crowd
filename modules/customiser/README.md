@@ -64,7 +64,9 @@ assets/glasses/
 
 ## Opening from a range page
 
-The bulk buy box on each range page (the site's `[rc_bulk_buy]`, in its mu-plugin) has **Add to cart** and **Add your own design**. The second links to the customiser page with the chosen glass, colour and quantity: `/custom-printing/?glass=wine-tumbler&colour=white&qty=120` (glass keys are the ones in `Catalogue`; the link updates as the style or quantity changes). The wizard reads those, starts on the **design step** with that glass in the order, and drops the glassware step from the bar. The glassware list moves into a collapsible row at the top of the design step ("120 × White Wine Tumbler · + Add more glassware") so extra glass types, other colours and quantities can be added without leaving. **Back** returns to the range page. Without the query string the wizard starts on the glassware step as before.
+The bulk buy box on each range page (the site's `[rc_bulk_buy]`, in its mu-plugin) has **Add to cart** and **Add your own design**. The second links to the customiser page with the chosen glass, colour and quantity: `/custom-printing/?glass=wine-tumbler&colour=white&qty=120` (glass keys are the ones in `Catalogue`; the link updates as the style or quantity changes). The wizard reads those and opens on the **design step** with that glass in the order, but is otherwise the normal customiser: all four steps stay in the bar, **Back** goes to the glassware step (prefilled with the quantity from the range page), and the "add it to your order?" prompts send the customer there too. Without the query string the wizard starts on the glassware step as before.
+
+The **+** and **-** buttons on a quantity move in round steps: 10 under 200, 50 from 200, 100 from 1,000 (snapping to multiples, for example 50, 60, 70 ... 200, 250 ... 1,000, 1,100). From zero or below the minimum, + jumps to the minimum.
 
 ## How an order flows
 
