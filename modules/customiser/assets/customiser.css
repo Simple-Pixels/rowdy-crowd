@@ -86,7 +86,7 @@
 .rc-custom__stage,
 .rc-custom__panel { background: #fff; border: 1px solid var(--rc-border); border-radius: var(--rc-radius); }
 
-.rc-custom__stage { position: sticky; top: var(--rc-sticky-top); display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.rc-custom__stage { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
 
 .rc-custom__canvas-wrap { display: flex; justify-content: center; }
 .rc-custom__canvas { display: block; width: 100%; max-width: min(560px, calc(100vh - 430px)); min-width: 260px; height: auto; aspect-ratio: 1; }
@@ -206,6 +206,8 @@
 .rc-custom__glass-head > div { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
 .rc-custom__glass-head strong { font-size: 16px; }
 .rc-custom__glass-head span { font-size: 13px; color: var(--rc-muted); }
+.rc-custom__glass-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.rc-custom__glass-meta .rc-custom__link::before { content: "\00b7"; display: inline-block; margin-right: 8px; color: var(--rc-muted); }
 
 .rc-custom .rc-custom__add {
 	flex: none;
@@ -307,7 +309,9 @@
 .rc-custom .rc-custom__cmyk input { padding: 10px 4px; text-align: center; appearance: textfield; -moz-appearance: textfield; }
 .rc-custom__cmyk input::-webkit-outer-spin-button,
 .rc-custom__cmyk input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.rc-custom .rc-custom__size { width: 100%; height: 32px; margin: 0; accent-color: var(--rc-pink); }
+/* More air above the label (away from the swatches), less between it and its slider. */
+.rc-custom label[for="rc-custom-size"] { margin-top: 20px; }
+.rc-custom .rc-custom__size { width: 100%; height: 32px; margin: -8px 0 0; accent-color: var(--rc-pink); }
 .rc-custom__hint a { margin-left: 4px; color: var(--rc-text); font-weight: 600; text-decoration: underline; }
 
 /* ---------- Sending new artwork, and the finished message ---------- */
@@ -382,19 +386,16 @@
 
 /* ---------- Review ---------- */
 
-.rc-custom__proofs { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
-.rc-custom__proofs li { display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 1px solid var(--rc-border); border-radius: 12px; text-align: center; }
-.rc-custom__proofs canvas { width: 100%; height: auto; }
-.rc-custom__proofs span { font-size: 12px; font-weight: 600; }
-
 .rc-custom table.rc-custom__summary { width: 100%; margin: 0; border-collapse: collapse; border: 0; font-size: 15px; }
 .rc-custom .rc-custom__summary th,
 .rc-custom .rc-custom__summary td { padding: 10px 0; background: transparent; border: 0; border-bottom: 1px solid var(--rc-border); text-align: left; vertical-align: top; }
 .rc-custom .rc-custom__summary th { font-weight: 600; padding-right: 12px; }
 .rc-custom__summary th small { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--rc-muted); }
 .rc-custom .rc-custom__summary td { text-align: right; font-weight: 700; white-space: nowrap; }
-.rc-custom .rc-custom__summary .is-total th,
-.rc-custom .rc-custom__summary .is-total td { border-bottom: 0; font-size: 17px; }
+.rc-custom .rc-custom__summary tr:last-child th,
+.rc-custom .rc-custom__summary tr:last-child td { border-bottom: 0; }
+.rc-custom__row { display: flex; align-items: center; gap: 12px; }
+.rc-custom__row-thumb { flex: none; width: 56px; height: 56px; }
 
 .rc-custom__facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0; padding: 14px; background: var(--rc-surface); border-radius: 12px; font-size: 14px; }
 .rc-custom__facts dt { font-weight: 600; }
@@ -407,7 +408,8 @@
 
 .rc-custom__footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 28px; border-top: 1px solid var(--rc-border); background: #fff; border-radius: 0 0 var(--rc-radius) var(--rc-radius); }
 .rc-custom__message { flex-basis: 100%; }
-.rc-custom__total { display: flex; flex-direction: column; line-height: 1.25; }
+.rc-custom__total { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; line-height: 1.25; }
+.rc-custom__total span { flex-basis: 100%; }
 .rc-custom__total span,
 .rc-custom__total small { font-size: 12px; color: var(--rc-muted); }
 .rc-custom__total strong { font-size: 24px; }
@@ -426,7 +428,6 @@
 @media (max-width: 1024px) {
 	.rc-custom { --rc-sticky-top: 90px; }
 	.rc-custom__body { grid-template-columns: minmax(0, 1fr); }
-	.rc-custom__stage { position: static; }
 	.rc-custom__canvas { max-width: 460px; }
 }
 

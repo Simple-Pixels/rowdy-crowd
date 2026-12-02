@@ -173,8 +173,8 @@ final class Shortcode {
 		return array(
 			'add'           => __( 'Add', 'rowdy-crowd' ),
 			'remove'        => __( 'Remove', 'rowdy-crowd' ),
-			/* translators: 1: price, 2: minimum quantity. */
-			'from'          => __( 'From %1$s each plus print, minimum %2$s', 'rowdy-crowd' ),
+			/* translators: %s: minimum quantity. */
+			'from'          => __( 'Minimum %s', 'rowdy-crowd' ),
 			/* translators: %s: quantity. */
 			'needMore'      => __( 'Add %s more to reach the minimum', 'rowdy-crowd' ),
 			/* translators: %s: price. */
@@ -220,7 +220,7 @@ final class Shortcode {
 			/* translators: %s: number of days. */
 			'tooSoon'       => __( 'Your event date needs to be at least %s days away.', 'rowdy-crowd' ),
 			'next'          => __( 'Next', 'rowdy-crowd' ),
-			'adding'        => __( 'Adding to your cart…', 'rowdy-crowd' ),
+			'adding'        => __( 'Taking you to checkout…', 'rowdy-crowd' ),
 			'sending'       => __( 'Sending…', 'rowdy-crowd' ),
 			'sendRevision'  => __( 'Send new artwork', 'rowdy-crowd' ),
 			'revisionDone'  => __( 'Thanks, we have your new artwork. We will check it and email you as soon as it is approved.', 'rowdy-crowd' ),
@@ -233,7 +233,7 @@ final class Shortcode {
 			'lockRemove'    => __( 'Remove from cart and start again', 'rowdy-crowd' ),
 			'lockRemoving'  => __( 'Removing…', 'rowdy-crowd' ),
 			'removeLine'    => __( 'Remove', 'rowdy-crowd' ),
-			'addToCart'     => __( 'Add to cart', 'rowdy-crowd' ),
+			'addToCart'     => __( 'Proceed to checkout', 'rowdy-crowd' ),
 			'requestQuote'  => __( 'Request a quote', 'rowdy-crowd' ),
 			'needApproval'  => __( 'Tick the box to confirm artwork approval.', 'rowdy-crowd' ),
 			'printFee'      => __( 'Custom print fee', 'rowdy-crowd' ),

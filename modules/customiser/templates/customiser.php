@@ -108,7 +108,6 @@ $rowdy_crowd_steps = array(
 
 			<section class="rc-custom__view" data-view="3" hidden>
 				<h3 class="rc-custom__title"><?php esc_html_e( 'Review your order', 'rowdy-crowd' ); ?></h3>
-				<ul class="rc-custom__proofs"></ul>
 				<table class="rc-custom__summary"><tbody></tbody></table>
 				<dl class="rc-custom__facts"></dl>
 				<label class="rc-custom__check">

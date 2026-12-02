@@ -125,8 +125,9 @@ final class Rest_Controller {
 
 		return rest_ensure_response(
 			array(
-				'design'   => $id,
-				'cart_url' => wc_get_cart_url(),
+				'design'       => $id,
+				'cart_url'     => wc_get_cart_url(),
+				'checkout_url' => wc_get_checkout_url(),
 			)
 		);
 	}
