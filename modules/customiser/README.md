@@ -39,7 +39,7 @@ Defined in `Catalogue::definitions()` (filter `rowdy_crowd_customiser_glasses`):
 
 The product and variation IDs are those of the AU staging site. Gin Balloon, Beer Schooner and Tiny Taster have no Clear/White variations in WooCommerce, so both colours use one variation.
 
-Photos are in `assets/glasses/` (1000 × 1000 WebP, white background). Missing shots borrow the other colour's photo and are marked `placeholder` in the code (not shown to customers): champagne flute clear, and gin balloon, beer schooner and tiny taster white. To replace one, add the photo, point `image` at it and remove `placeholder`.
+Photos are in `assets/glasses/` (1000 × 1000 WebP, white background). A colour with no photo of its own borrows the other colour's and is marked `placeholder` in the code: gin balloon, beer schooner and tiny taster white. The mockup then shows "Sorry, we don't have a mockup for this one yet." over the photo (the design still previews on the borrowed glass). To replace one, add the photo, point `image` at it and remove `placeholder`. A colour can have its own print `box` when its photo's glass sits differently (the clear champagne flute does).
 
 Other filters: `rowdy_crowd_customiser_print_colours`, `rowdy_crowd_customiser_fonts`.
 
