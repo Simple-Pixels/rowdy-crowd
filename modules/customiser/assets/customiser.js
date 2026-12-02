@@ -60,6 +60,9 @@
 		var busy = false;
 		var appliers = {};
 		var focusers = {};
+		// Opened from a range page (?glass=&colour=&qty=): starts on the design step with the glassware list tucked inside it.
+		var compact = false;
+		var more = $( '.rc-custom__more' );
 
 		var images = {};
 		var canvas = $( '.rc-custom__canvas' );
@@ -315,6 +318,9 @@
 			prompt.dataset.kind = kind;
 			prompt.querySelector( 'p' ).textContent = 'colour' === kind ? fill( text.missingColour, glass.name, ordered.join( ' and ' ), shown ) : text.missingGlass;
 			prompt.querySelector( 'button' ).textContent = 'colour' === kind ? fill( text.missingColourYes, shown ) : text.missingGlassYes;
+			// Only a missing colour can be declined: go back to the colour that is in the order.
+			prompt.querySelector( '.rc-custom__missing-no' ).hidden = 'colour' !== kind;
+			prompt.querySelector( '.rc-custom__missing-no' ).textContent = fill( text.missingColourNo, ordered.join( ' and ' ) );
 			$( '.rc-custom__canvas-wrap' ).classList.toggle( 'is-missing', !! kind );
 		}
 
@@ -442,7 +448,8 @@
 						} );
 					}
 					refresh();
-					show( glass );
+					// Adding a glass previews the colour that was just added, not whichever colour was showing.
+					show( glass, state.quantities[ glass.key ] ? first : undefined );
 					update();
 				} );
 
@@ -549,6 +556,7 @@
 
 		function fillCmyk() {
 			var values = toCmyk( state.ink.hex );
+			$( '.rc-custom__colour-input' ).value = state.ink.hex.toLowerCase();
 			root.querySelectorAll( '[data-cmyk]' ).forEach( function ( field, index ) {
 				field.value = values[ index ];
 			} );
@@ -565,6 +573,7 @@
 				return isWhite( ink.hex );
 			} );
 			state.ink = isWhite( hex ) && white ? white : { name: text.custom, hex: hex, cmyk: values };
+			$( '.rc-custom__colour-input' ).value = hex.toLowerCase();
 			renderPreviews();
 			update();
 		}
@@ -723,6 +732,15 @@
 			$( '.rc-custom__swatches' ).appendChild( custom );
 
 			fillCmyk();
+			// The picker works in RGB: its colour is converted to the CMYK fields, which stay the source of truth.
+			$( '.rc-custom__colour-input' ).addEventListener( 'input', function ( event ) {
+				var values = toCmyk( event.target.value.toUpperCase() );
+
+				root.querySelectorAll( '[data-cmyk]' ).forEach( function ( field, index ) {
+					field.value = values[ index ];
+				} );
+				customInk();
+			} );
 			root.querySelectorAll( '[data-cmyk]' ).forEach( function ( field ) {
 				field.addEventListener( 'input', customInk );
 				field.addEventListener( 'change', function () {
@@ -895,7 +913,13 @@
 			nextButton.disabled = 2 === state.step && !! problem( 2 );
 			$( '.rc-custom__total strong' ).textContent = current.needsQuote ? text.requestQuote : money( current.total );
 			$( '.rc-custom__total small' ).hidden = current.needsQuote;
-			backButton.hidden = 0 === state.step;
+			backButton.hidden = compact ? false : 0 === state.step;
+
+			if ( compact ) {
+				$( '.rc-custom__more-lines' ).textContent = current.lines.map( function ( line ) {
+					return line.count.toLocaleString( 'en-AU' ) + ' × ' + line.glass.colours[ line.colour ].label + ' ' + line.glass.name;
+				} ).join( ', ' ) || text.needGlass;
+			}
 			nextButton.textContent = revise ? text.sendRevision : ( state.step < 3 ? text.next : ( current.needsQuote ? text.requestQuote : text.addToCart ) );
 			nextButton.disabled = nextButton.disabled || busy;
 
@@ -917,6 +941,13 @@
 
 			var blocked = firstProblemBefore( step );
 			var target = -1 === blocked ? step : blocked;
+
+			// There is no glassware step in this mode: show what is wrong where the glassware list now lives.
+			if ( compact && 0 === target ) {
+				target = 1;
+				more.open = true;
+			}
+
 			var moved = target !== state.step;
 
 			state.step = target;
@@ -951,6 +982,15 @@
 		} );
 
 		backButton.addEventListener( 'click', function () {
+			// From the first screen of a range page visit, Back returns to the range page.
+			if ( compact && 1 === state.step ) {
+				if ( window.history.length > 1 ) {
+					window.history.back();
+				} else {
+					window.location.href = document.referrer || '/';
+				}
+				return;
+			}
 			go( state.step - 1 );
 		} );
 
@@ -1133,12 +1173,35 @@
 			var colour = state.preview.colour;
 			var glassKey = state.preview.glass.key;
 
+			if ( compact ) {
+				more.open = true;
+				card.scrollIntoView( { block: 'center', behavior: window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
+				if ( colourKind ) {
+					focusers[ glassKey ]( colour );
+				} else {
+					card.querySelector( '.rc-custom__add' ).focus( { preventScroll: true } );
+				}
+				return;
+			}
+
 			go( 0 );
 			card.scrollIntoView( { block: 'center', behavior: window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
 			if ( colourKind ) {
 				focusers[ glassKey ]( colour );
 			} else {
 				card.querySelector( '.rc-custom__add' ).focus( { preventScroll: true } );
+			}
+		} );
+
+		$( '[data-action="dismiss-missing"]' ).addEventListener( 'click', function () {
+			var glass = state.preview.glass;
+			var chosen = state.quantities[ glass.key ] || {};
+			var back = Object.keys( chosen ).find( function ( key ) {
+				return chosen[ key ] > 0;
+			} );
+
+			if ( back ) {
+				show( glass, back );
 			}
 		} );
 
@@ -1205,6 +1268,36 @@
 			applySaved( revise.params );
 		}
 
+		// Reads ?glass=&colour=&qty= from a range page and starts on the design step with that glass in the order.
+		function startFromRange() {
+			var query = new URLSearchParams( window.location.search );
+			var glass = config.glasses.find( function ( item ) {
+				return item.key === query.get( 'glass' );
+			} );
+
+			if ( ! glass ) {
+				return false;
+			}
+
+			var colour = glass.colours[ query.get( 'colour' ) ] ? query.get( 'colour' ) : Object.keys( glass.colours )[ 0 ];
+			var counts = {};
+
+			counts[ colour ] = Math.max( glass.min, parseInt( query.get( 'qty' ), 10 ) || glass.min );
+			appliers[ glass.key ]( counts );
+			state.preview = { glass: glass, colour: colour };
+
+			// The glassware list moves into the design step, and the glassware step is dropped from the bar.
+			root.classList.add( 'rc-custom--compact' );
+			more.querySelector( '.rc-custom__more-body' ).appendChild( $( '.rc-custom__glasses' ) );
+			more.hidden = false;
+			root.querySelector( '.rc-custom__steps li' ).hidden = true;
+			root.querySelectorAll( '.rc-custom__steps li:not([hidden]) .rc-custom__num' ).forEach( function ( number, index ) {
+				number.textContent = index + 1;
+			} );
+
+			return true;
+		}
+
 		buildThumbs();
 		buildGlasses();
 		buildDesign();
@@ -1214,9 +1307,10 @@
 			startRevision();
 		} else {
 			checkCart();
+			compact = startFromRange();
 		}
 
-		go( revise ? 1 : 0 );
+		go( revise || compact ? 1 : 0 );
 		root.classList.add( 'is-ready' );
 	}
 

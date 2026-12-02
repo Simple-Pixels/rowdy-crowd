@@ -130,6 +130,8 @@ Module hooks are listed in each module's README (e.g. `rowdy_crowd_region`, `row
 | Version | Notes |
 | --- | --- |
 | 0.7.2 | Customiser: CMYK fields moved behind a custom colour swatch. |
+| 0.11.1 | Customiser: "No, preview clear" on the add-the-other-colour prompt, and a colour picker for the custom CMYK colour. |
+| 0.11.0 | Customiser: opens on the design step from a range page's "Add your own design" button (glass, colour and quantity in the link), with an "Add more glassware" row inside the design step. |
 | 0.10.8 | Customiser: "add white too?" prompt when previewing a colour that isn't in the order, no CMYK headline, "See bulk pricing" in grey bold underline and level with the minimum (stacked on phones). |
 | 0.10.4 | Customiser: real clear champagne flute photo; colours without a mockup show a "no mockup yet" message over the photo; print position can be set per colour. The design size spacing and a non-sticky preview landed in 0.10.2 and 0.10.3. |
 | 0.10.1 | Customiser polish: glass cards say just the minimum, the review shows a mockup beside each line with no repeated total, the price and "ex GST and freight" share a line, and the last button is "Proceed to checkout" and goes straight to checkout. |
