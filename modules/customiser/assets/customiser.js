@@ -312,10 +312,6 @@
 
 			config.glasses.forEach( function ( glass ) {
 				var first = Object.keys( glass.colours )[ 0 ];
-				var lowest = Math.min.apply( null, Object.keys( glass.colours ).map( function ( key ) {
-					// The best price that can be ordered online, not the quote-only tiers.
-					return unitPrice( glass, key, config.quoteAbove );
-				} ) );
 				var toggle = el( 'button', { type: 'button', class: 'rc-custom__add', text: text.add, 'aria-label': text.add + ' ' + glass.name } );
 				var quantities = el( 'div', { class: 'rc-custom__quantities' } );
 				var hint = el( 'p', { class: 'rc-custom__glass-hint is-warning', 'aria-live': 'polite' } );
@@ -332,8 +328,7 @@
 						el( 'img', { src: glass.colours[ first ].image, alt: '', width: '64', height: '64', loading: 'lazy' } ),
 						el( 'div', {}, [
 							el( 'strong', { text: glass.name } ),
-							el( 'span', { text: fill( text.from, money( lowest ), glass.min ) } ),
-							pricing
+							el( 'span', { class: 'rc-custom__glass-meta' }, [ el( 'span', { text: fill( text.from, glass.min ) } ), pricing ] )
 						] ),
 						toggle
 					] ),
@@ -742,16 +737,15 @@
 
 		function renderReview() {
 			var current = order();
-			var proofs = $( '.rc-custom__proofs' );
 			var rows = $( '.rc-custom__summary tbody' );
 			var facts = $( '.rc-custom__facts' );
 
-			proofs.textContent = '';
 			rows.textContent = '';
 			facts.textContent = '';
 
 			function row( label, detail, amount, className, line ) {
 				var cell = el( 'td', { class: 'rc-custom__remove-cell' } );
+				var thumb = line ? el( 'canvas', { width: '160', height: '160', class: 'rc-custom__row-thumb', 'data-paint': line.glass.key + ':' + line.colour, role: 'img', 'aria-label': fill( text.previewOf, label ) } ) : null;
 
 				if ( line ) {
 					var remove = el( 'button', { type: 'button', class: 'rc-custom__remove-line', text: text.removeLine, 'aria-label': text.removeLine + ' ' + label } );
@@ -762,7 +756,7 @@
 				}
 
 				rows.appendChild( el( 'tr', { class: className || '' }, [
-					el( 'th', { scope: 'row' }, [ el( 'span', { text: label } ), el( 'small', { text: detail } ) ] ),
+					el( 'th', { scope: 'row' }, [ el( 'div', { class: 'rc-custom__row' }, ( thumb ? [ thumb ] : [] ).concat( [ el( 'div', {}, [ el( 'span', { text: label } ), el( 'small', { text: detail } ) ] ) ] ) ) ] ),
 					el( 'td', { text: amount } ),
 					cell
 				] ) );
@@ -770,22 +764,18 @@
 
 			current.lines.forEach( function ( line ) {
 				var label = line.colour && line.glass.colours[ line.colour ].label + ' ' + line.glass.name;
-				proofs.appendChild( el( 'li', {}, [
-					el( 'canvas', { width: '300', height: '300', 'data-paint': line.glass.key + ':' + line.colour, role: 'img', 'aria-label': fill( text.previewOf, label ) } ),
-					el( 'span', { text: label } )
-				] ) );
 				row( label, line.count.toLocaleString( 'en-AU' ) + ' × ' + money( line.price ), money( line.amount ), '', line );
 			} );
 			row( text.printFee, config.feePerUnit ? current.units.toLocaleString( 'en-AU' ) + ' × ' + money( config.printFee ) : '', money( current.fee ) );
-			row( text.total, '', current.needsQuote ? text.requestQuote : money( current.total ), 'is-total' );
 
 			[
 				[ text.design, 'upload' === state.mode ? text.artwork + ': ' + state.fileName : text.message + ' (' + state.font.name + '): ' + state.message.trim() ],
 				[ text.printColour, inkLabel() ],
-				[ text.size, Math.round( state.scale * 100 ) + '%' ],
+				// Only what differs from the defaults is worth a line.
+				Math.round( state.scale * 100 ) === 100 ? null : [ text.size, Math.round( state.scale * 100 ) + '%' ],
 				[ text.eventDate, dateField.value ? new Date( dateField.value + 'T00:00:00' ).toLocaleDateString( 'en-AU', { day: 'numeric', month: 'long', year: 'numeric' } ) : text.notGiven ],
-				[ text.notes, $( '#rc-custom-notes' ).value.trim() || text.notGiven ]
-			].forEach( function ( fact ) {
+				$( '#rc-custom-notes' ).value.trim() ? [ text.notes, $( '#rc-custom-notes' ).value.trim() ] : null
+			].filter( Boolean ).forEach( function ( fact ) {
 				facts.appendChild( el( 'dt', { text: fact[ 0 ] } ) );
 				facts.appendChild( el( 'dd', { text: fact[ 1 ] } ) );
 			} );
@@ -965,7 +955,7 @@
 					root.querySelector( '.rc-custom__steps' ).hidden = true;
 					return;
 				}
-				window.location.href = data.cart_url;
+				window.location.href = data.checkout_url || data.cart_url;
 			} ).catch( function ( error ) {
 				busy = false;
 				update();

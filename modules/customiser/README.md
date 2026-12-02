@@ -64,7 +64,7 @@ assets/glasses/
 
 ## How an order flows
 
-1. **Wizard** (`customiser.js`) checks everything in the browser, then POSTs to `POST /wp-json/rowdy-crowd/v1/customiser/orders`.
+1. **Wizard** (`customiser.js`) checks everything in the browser, then POSTs to `POST /wp-json/rowdy-crowd/v1/customiser/orders` and sends the customer straight to checkout (the response carries `checkout_url`).
 2. **Intake** (`class-intake.php`) validates it all again on the server: glass lines against the catalogue, minimum per glass type, quote threshold, colour and size, event date (minimum lead time), the approval tick box, and every file (see below). Prices are never taken from the browser.
 3. **Designs** (`class-designs.php`) stores a design as a private post type `rc_design`: lines, parameters, revisions, history. Status starts as `draft`.
 4. **Cart** (`class-cart.php`) adds one cart line per glass and colour, carrying the design ID. Prices are set from the glass type's combined quantity (after the bulk pricing mu-plugin), the print fee is a taxable cart fee, quantity can't be edited in the cart, and the mockup replaces the product photo in the cart and checkout blocks.
