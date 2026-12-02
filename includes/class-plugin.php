@@ -21,6 +21,7 @@ final class Plugin {
 		\RowdyCrowd\Modules\Geolocation\Module::class,
 		\RowdyCrowd\Modules\Currency\Module::class,
 		\RowdyCrowd\Modules\Store_Finder\Module::class,
+		\RowdyCrowd\Modules\Customiser\Module::class,
 	);
 
 	private static ?Plugin $instance = null;

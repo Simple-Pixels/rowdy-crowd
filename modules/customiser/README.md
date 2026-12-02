@@ -1,0 +1,101 @@
+# Customiser
+
+`[rowdy_crowd_customiser]`: a four step wizard (Glassware, Design, Details, Review) for custom printed drinkware, with a live canvas preview.
+
+**Status: working end to end on staging** (wizard, cart, checkout, approval screen, emails). Still to do before launch: real shipping and payment checks, SMTP for email, the final print fee and prices, and white variations for three glasses (see "Known limits").
+
+## What it does
+
+- Five glass types, each in Clear and White. Quantities are entered per colour, with the current price each beside the colour. "See bulk pricing" opens the tier table.
+- The preview switches colour with two swatches. From the design step, glasses not in the order are faded, and viewing one offers to add it (returns to step 1).
+- The minimum order and price tier apply per glass type (both colours added together).
+- One design is printed on every glass, scaled to that glass's print box, in a fixed centred position.
+- Design: upload a PDF, PNG or SVG, or type up to 3 lines (60 characters) in a Google Font. One print colour from swatches, or a custom CMYK mix behind the last swatch (previewed as an on-screen approximation). Design size slider, 70% to 125%.
+- Shades of one colour (gradients, tints, greys) are accepted and flattened to solid ink; white is knocked out unless the whole design is white. Uploads are blocked if too small, clearly more than one colour, blank, over the size limit, or (SVG) containing embedded pictures.
+- White print on white glass is blocked.
+- Event date is required and must meet the minimum lead time (Next stays disabled, with a contact link). It also warns inside the longer warning window.
+- A print fee is added as its own line. Over the quote threshold the button becomes "Request a quote" and links to the Contact page.
+
+## Settings
+
+WooCommerce → Customiser (option `rowdy_crowd_customiser`), also linked from Print approvals. Three sections: pricing and ordering, artwork, emails. The form carries a `_form` marker: saves from code without it only change the keys given, so a partial `update_option` can't switch emails off.
+
+| Setting | Default |
+| --- | --- |
+| Print fee ($, ex GST) | 1.00 (**placeholder**) |
+| Fee charged | Per glass |
+| Quote above (per glass type) | 2520 |
+| Minimum lead time (days) | 3 |
+| Lead time warning (days) | 14 |
+| Minimum artwork size (px, longest side) | 700 |
+| Maximum file size (MB) | 25 (the server's post_max_size is the real limit, see below) |
+| Admin notifications go to | One or more addresses, comma separated; blank uses the site admin email |
+| Email on/off switches | All on. Six switches: team (order needs approval, new artwork sent) and customer (artwork received, approved, changes requested, new artwork received) |
+| Customer email wording | Blank uses the default. Opening paragraph of each of the four customer emails |
+
+## Glassware and prices
+
+Defined in `Catalogue::definitions()` (filter `rowdy_crowd_customiser_glasses`): product ID, variation ID per colour, photo and print box. Prices and minimums come from each variation's `_rc_tiers` meta (`min|price` per line). A glass with no tiers is hidden.
+
+The product and variation IDs are those of the AU staging site. Gin Balloon, Beer Schooner and Tiny Taster have no Clear/White variations in WooCommerce, so both colours use one variation.
+
+Photos are in `assets/glasses/` (1000 × 1000 WebP, white background). Missing shots borrow the other colour's photo and are marked `placeholder` in the code (not shown to customers): champagne flute clear, and gin balloon, beer schooner and tiny taster white. To replace one, add the photo, point `image` at it and remove `placeholder`.
+
+Other filters: `rowdy_crowd_customiser_print_colours`, `rowdy_crowd_customiser_fonts`.
+
+## Files
+
+```
+class-module.php        Entry point (needs WooCommerce)
+class-catalogue.php     Glassware, price tiers, print colours, fonts
+class-settings.php      WooCommerce → Customiser
+class-shortcode.php     Shortcode, assets, script config and strings
+templates/customiser.php
+assets/artwork.js       Upload and message checks; produces the one-colour mask
+assets/customiser.js    Wizard and canvas preview
+assets/customiser.css
+assets/glasses/
+```
+
+## External dependencies
+
+- PDF.js 4.10.38 from cdnjs, loaded only when someone uploads a PDF. Keep it at 4.2.67 or later (earlier releases can run script from a crafted PDF).
+- Google Fonts for the message fonts.
+
+## How an order flows
+
+1. **Wizard** (`customiser.js`) checks everything in the browser, then POSTs to `POST /wp-json/rowdy-crowd/v1/customiser/orders`.
+2. **Intake** (`class-intake.php`) validates it all again on the server: glass lines against the catalogue, minimum per glass type, quote threshold, colour and size, event date (minimum lead time), the approval tick box, and every file (see below). Prices are never taken from the browser.
+3. **Designs** (`class-designs.php`) stores a design as a private post type `rc_design`: lines, parameters, revisions, history. Status starts as `draft`.
+4. **Cart** (`class-cart.php`) adds one cart line per glass and colour, carrying the design ID. Prices are set from the glass type's combined quantity (after the bulk pricing mu-plugin), the print fee is a taxable cart fee, quantity can't be edited in the cart, and the mockup replaces the product photo in the cart and checkout blocks.
+5. **Orders** (`class-orders.php`) copies the design details onto the order line (visible in emails and the dashboard). When the order reaches Processing or Completed (paid), the design moves to `awaiting_approval` and the emails go out. Cancelled or refunded orders cancel designs still waiting.
+6. **Approvals** (`class-approvals.php`): **Print approvals** in the dashboard (needs `manage_woocommerce`, with a bubble for the waiting count). Staff see mockups, the print file (download, plus a preview in the print colour), colour, size, order, event date, notes and history, then **Approve** or **Request changes** (a message is required). A "Custom print artwork" box on the order screen links to the design.
+7. **Emails** (`class-emails.php`), sent through the WooCommerce mailer: customer gets "we have your artwork", "approved" and "we need a change" (with a link), and "we have your updated artwork"; admin gets "needs approval" and "updated artwork". Admin emails go to the setting above.
+8. **Changes requested**: the email links to `/update-artwork/?design=ID&key=TOKEN` (page 1814 on staging, shortcode `[rowdy_crowd_artwork_update]`). The wizard opens on the design step only, glasses fixed, with the staff message shown. `POST /customiser/revisions` stores a new revision and sets the design back to awaiting approval. The key is the design's token. That page is never cached.
+
+**One custom design at a time.** The printer takes one design at a time, so a cart that already holds a custom design can't start another. On load the wizard asks `GET /customiser/cart`; if a design is there, an overlay (inert page behind it) offers **Continue to checkout** or **Remove from cart and start again** (`DELETE /customiser/cart`, which removes only the custom lines). `POST /customiser/orders` also refuses with a 409 when the cart already holds a design, so the rule holds without the overlay. There is no way to edit a design in the cart: remove it and start again. In the review step each line has a **Remove** link; removing a line that leaves a glass type under its minimum, or nothing, sends the customer back to the glassware step with the reason.
+
+Designs that never reach an order are deleted after 30 days (daily cron `rowdy_crowd_customiser_cleanup`).
+
+## Files and security
+
+- Files are sent as **base64 text, not file uploads**. Kinsta's Cloudflare WAF blocked requests containing ordinary PNG data at random (a "Sorry, you have been blocked" page), while the same data as text passes. Costs a third more bandwidth.
+- Checks on the server: PNG (real PNG, minimum size, pixel limit), PDF (header, no JavaScript, Launch, EmbeddedFile or OpenAction), SVG (plain shapes only: no scripts, pictures, links, entities, external urls; styles allowed). Preview and mockup PNGs are re-encoded with GD to drop hidden data. The browser's colour check is a convenience only.
+- **Originals and print previews** go to `ROWDY_CROWD_PRIVATE_DIR` if set, else `<site>/private/rowdy-crowd-designs`, else `uploads/rowdy-crowd-private`. **On Kinsta PHP is not allowed to use `private`** (open_basedir), so files land in uploads behind a 128-bit random folder name: unguessable, but anyone with the exact link could open it. Staff downloads go through an authenticated handler (nonce and capability, forced download for SVG, `nosniff`, CSP sandbox).
+- **Mockups** are public by design (cart, checkout, emails), in `uploads/rowdy-crowd-designs/<token>/`.
+- The REST endpoints are public (customers are guests, the page is cached, so no nonce can be relied on), limited to 40 requests per visitor per hour, and nothing reaches staff until an order is paid.
+- Maximum file size is the smaller of the setting and about three quarters of PHP's `post_max_size` less 2 MB (previews). At 8 MB that is about 4 MB.
+
+## Known limits
+
+- The colour and resolution checks run in the browser only. The server checks file type, safety and PNG size, but does not re-check the colour count.
+- Only page 1 of a PDF is used. Resolution inside a PDF is not checked, so a PDF wrapping a small picture can pass.
+- Prices are shown in AUD, ex GST. Currency switching (including how the print fee converts) and hiding the customiser from US visitors are not handled.
+- Gin Balloon, Beer Schooner and Tiny Taster have no white variation in WooCommerce, so a white order is placed on the clear variation and the colour only appears in the item details. Create the variations before launch.
+- Stock is not tracked per colour for those three glasses for the same reason.
+- Order status stays Processing while artwork is checked; the design has its own status. Nothing is sent to the printer or Cin7 yet.
+- One customiser per page.
+
+## Still to do
+
+Customer view of artwork status in My Account, printer notification on approval, Cin7 and Klaviyo, US visibility, multi-currency checks, and reminders if a customer doesn't answer a changes request.

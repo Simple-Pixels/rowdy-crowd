@@ -45,6 +45,20 @@ From the scoping doc and rough hours estimate (Oct 2026). Items marked *(plugin)
 | CIN7 | Inventory integration: product mapping, order management. |
 | Geolocation *(plugin)* | AU/US detection, dynamic content, pricing integration, printer-based order notifications, CookieYes and GDPR compliance. |
 | Quote generation *(plugin)* | Quote generation logic and WooCommerce integration. Keep a traditional enquiry pathway for customers who need help. |
+
+### Customiser (spec, Dec 2026)
+
+Built in `modules/customiser/`. See its README.
+
+- Five glass types, each Clear or White. Mixed orders share one design, scaled per glass, centred and not movable.
+- Minimum order and price tiers apply per glass type. Any quantity from the minimum. Above the top online tier: request a quote.
+- Upload PDF, PNG or SVG (print resolution, one colour with shades flattened to solid; **block** files that fail), or a message in Google Fonts. Colour swatches or a CMYK mix for both; design size adjustable within limits.
+- Print fee is a separate line item (amount adjustable).
+- Payment before approval. Staff Approve or Request changes (Print approvals screen); refunds are manual. Changes requested emails a link to `/update-artwork/` where the customer sends new artwork.
+- Files travel as base64 text because Cloudflare's WAF blocks binary uploads. Originals are not private on Kinsta (open_basedir), only unguessable.
+- Event date required, minimum 3 days ahead, with a longer lead time warning. Admin email address is a dashboard setting.
+- One custom design per cart (the printer processes one at a time): the wizard shows an overlay to check out or remove, and the server refuses a second design. No editing in the cart: remove and redo.
+- Dependency: PDF.js (cdnjs, 4.10.38) for PDF previews.
 | Store finder *(plugin)* | Stockist locator replacing the static Shopify find-a-store page (added Nov 2026, not in the original estimate). |
 
 ### Geolocation and regions (spec, Oct 2026)
