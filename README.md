@@ -130,6 +130,8 @@ Module hooks are listed in each module's README (e.g. `rowdy_crowd_region`, `row
 | Version | Notes |
 | --- | --- |
 | 0.7.2 | Customiser: CMYK fields moved behind a custom colour swatch. |
+| 0.11.3 | Customiser: + and - move in round steps (10, 50, 100) instead of 1. |
+| 0.11.2 | Customiser: opening from a range page keeps the normal four-step wizard and just starts on the design step (the compact "Add more glassware" row from 0.11.0 is gone). |
 | 0.11.1 | Customiser: "No, preview clear" on the add-the-other-colour prompt, and a colour picker for the custom CMYK colour. |
 | 0.11.0 | Customiser: opens on the design step from a range page's "Add your own design" button (glass, colour and quantity in the link), with an "Add more glassware" row inside the design step. |
 | 0.10.8 | Customiser: "add white too?" prompt when previewing a colour that isn't in the order, no CMYK headline, "See bulk pricing" in grey bold underline and level with the minimum (stacked on phones). |

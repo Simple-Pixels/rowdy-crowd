@@ -55,11 +55,6 @@ $rowdy_crowd_steps = array(
 			<section class="rc-custom__view" data-view="1" hidden>
 				<h3 class="rc-custom__title"><?php esc_html_e( 'Add your design', 'rowdy-crowd' ); ?></h3>
 				<p class="rc-custom__alert" data-role="staff-note" hidden></p>
-				<?php // Only used when the wizard opens from a range page: the glassware list moves in here so more can be added. ?>
-				<details class="rc-custom__more" hidden>
-					<summary><span class="rc-custom__more-lines"></span><span class="rc-custom__more-cta"><?php esc_html_e( 'Add more glassware', 'rowdy-crowd' ); ?></span></summary>
-					<div class="rc-custom__more-body"></div>
-				</details>
 				<div class="rc-custom__tabs" role="group" aria-label="<?php esc_attr_e( 'Design type', 'rowdy-crowd' ); ?>">
 					<button type="button" class="rc-custom__tab" data-mode="upload" aria-pressed="true"><?php esc_html_e( 'Upload artwork', 'rowdy-crowd' ); ?></button>
 					<button type="button" class="rc-custom__tab" data-mode="text" aria-pressed="false"><?php esc_html_e( 'Type a message', 'rowdy-crowd' ); ?></button>
