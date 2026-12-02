@@ -227,6 +227,12 @@ final class Shortcode {
 			'networkError'  => __( 'We could not reach the server. Please check your connection and try again.', 'rowdy-crowd' ),
 			'serverError'   => __( 'Something went wrong. Please try again, or contact us.', 'rowdy-crowd' ),
 			'staffNote'     => __( 'Message from our team', 'rowdy-crowd' ),
+			'missingGlass'  => __( 'You don’t have any of these in your cart. Would you like to add some?', 'rowdy-crowd' ),
+			'missingGlassYes' => __( 'Yes, add some', 'rowdy-crowd' ),
+			/* translators: 1: glass name, 2: colours already chosen (for example "clear"), 3: the colour being previewed (for example "white"). */
+			'missingColour' => __( 'Your %1$s order is %2$s only. Would you like to add %3$s too?', 'rowdy-crowd' ),
+			/* translators: %s: colour, for example "white". */
+			'missingColourYes' => __( 'Yes, add %s', 'rowdy-crowd' ),
 			'noMockup'      => __( 'Sorry, we don’t have a mockup for this one yet.', 'rowdy-crowd' ),
 			'lockTitle'     => __( 'You already have a custom design in your cart', 'rowdy-crowd' ),
 			'lockBody'      => __( 'Because of how our printer works, we can only process one custom design at a time. Please continue to checkout, or remove your design from the cart to start a new one.', 'rowdy-crowd' ),

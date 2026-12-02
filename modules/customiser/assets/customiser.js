@@ -59,6 +59,7 @@
 		var revise = config.revise;
 		var busy = false;
 		var appliers = {};
+		var focusers = {};
 
 		var images = {};
 		var canvas = $( '.rc-custom__canvas' );
@@ -289,9 +290,32 @@
 				thumb.classList.toggle( 'is-missing', designing && ! chosen );
 			} );
 
-			var missing = designing && ! state.quantities[ state.preview.glass.key ];
-			$( '.rc-custom__missing' ).hidden = ! missing;
-			$( '.rc-custom__canvas-wrap' ).classList.toggle( 'is-missing', missing );
+			// During design, previewing something that isn't in the order gets a prompt to add it: a whole glass type,
+			// or the other colour of a type that is only ordered in one.
+			var glass = state.preview.glass;
+			var chosen = state.quantities[ glass.key ];
+			var shown = glass.colours[ state.preview.colour ].label.toLowerCase();
+			var ordered = chosen ? Object.keys( chosen ).filter( function ( key ) {
+				return chosen[ key ] > 0;
+			} ).map( function ( key ) {
+				return glass.colours[ key ].label.toLowerCase();
+			} ) : [];
+			var kind = '';
+			// Not when sending new artwork: the order is fixed then.
+			if ( revise || ! designing ) {
+				kind = '';
+			} else if ( ! chosen ) {
+				kind = 'glass';
+			} else if ( ! ( chosen[ state.preview.colour ] > 0 ) ) {
+				kind = 'colour';
+			}
+			var prompt = $( '.rc-custom__missing' );
+
+			prompt.hidden = ! kind;
+			prompt.dataset.kind = kind;
+			prompt.querySelector( 'p' ).textContent = 'colour' === kind ? fill( text.missingColour, glass.name, ordered.join( ' and ' ), shown ) : text.missingGlass;
+			prompt.querySelector( 'button' ).textContent = 'colour' === kind ? fill( text.missingColourYes, shown ) : text.missingGlassYes;
+			$( '.rc-custom__canvas-wrap' ).classList.toggle( 'is-missing', !! kind );
 		}
 
 		function buildThumbs() {
@@ -421,6 +445,11 @@
 					show( glass );
 					update();
 				} );
+
+				// Lets the 'add some' prompt jump to a colour's quantity box.
+				focusers[ glass.key ] = function ( colour ) {
+					inputs[ colour ].focus( { preventScroll: true } );
+				};
 
 				// Lets the review step change a card's quantities (removing a line).
 				appliers[ glass.key ] = function ( counts ) {
@@ -1100,9 +1129,17 @@
 
 		$( '[data-action="add-missing"]' ).addEventListener( 'click', function () {
 			var card = cards[ state.preview.glass.key ];
+			var colourKind = 'colour' === $( '.rc-custom__missing' ).dataset.kind;
+			var colour = state.preview.colour;
+			var glassKey = state.preview.glass.key;
+
 			go( 0 );
 			card.scrollIntoView( { block: 'center', behavior: window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth' } );
-			card.querySelector( '.rc-custom__add' ).focus( { preventScroll: true } );
+			if ( colourKind ) {
+				focusers[ glassKey ]( colour );
+			} else {
+				card.querySelector( '.rc-custom__add' ).focus( { preventScroll: true } );
+			}
 		} );
 
 		$( '[data-action="close-prices"]' ).addEventListener( 'click', function () {
