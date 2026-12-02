@@ -209,8 +209,8 @@
 .rc-custom__glass-head > div { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
 .rc-custom__glass-head strong { font-size: 16px; }
 .rc-custom__glass-head span { font-size: 13px; color: var(--rc-muted); }
-.rc-custom__glass-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-.rc-custom__glass-meta .rc-custom__link::before { content: "\00b7"; display: inline-block; margin-right: 8px; color: var(--rc-muted); }
+.rc-custom__glass-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; line-height: 1.4; }
+.rc-custom__glass-meta .rc-custom__link::before { content: "\00b7"; display: inline-block; margin-right: 8px; color: var(--rc-muted); font-weight: 400; text-decoration: none; }
 
 .rc-custom .rc-custom__add {
 	flex: none;
@@ -301,13 +301,16 @@
 
 .rc-custom .rc-custom__link { align-self: flex-start; padding: 4px 0 !important; background: none !important; color: var(--rc-text) !important; border: 0 !important; text-decoration: underline; text-underline-offset: 3px; }
 .rc-custom .rc-custom__link:hover { color: var(--rc-pink) !important; }
-.rc-custom .rc-custom__glass-head .rc-custom__link { font-size: 13px; }
+/* Grey, bold and underlined: reads as a link without competing with the glass name. Same line height as the text beside it so the two sit level. */
+.rc-custom .rc-custom__glass-head .rc-custom__link { padding: 0 !important; min-height: 0; font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--rc-muted) !important; }
+.rc-custom .rc-custom__glass-head .rc-custom__link:hover { color: var(--rc-text) !important; }
 
 .rc-custom .rc-custom__swatches button.rc-custom__swatch-custom { background: conic-gradient(#e93cac, #ff6418, #ffd400, #7ac943, #00bbb4, #2b59c3, #8a3ffc, #e93cac) !important; }
 .rc-custom__mix { display: flex; flex-direction: column; gap: 10px; }
 
 .rc-custom__cmyk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .rc-custom__cmyk legend { margin-bottom: 8px; padding: 0; }
+.rc-custom .rc-custom__sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .rc-custom__cmyk label { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 13px; font-weight: 600; text-align: center; }
 .rc-custom .rc-custom__cmyk input { padding: 10px 4px; text-align: center; appearance: textfield; -moz-appearance: textfield; }
 .rc-custom__cmyk input::-webkit-outer-spin-button,
@@ -435,6 +438,9 @@
 }
 
 @media (max-width: 767px) {
+	/* Too narrow for "Minimum 50 · See bulk pricing" on one line: stack them and drop the dot. */
+	.rc-custom__glass-meta { flex-direction: column; align-items: flex-start; }
+	.rc-custom__glass-meta .rc-custom__link::before { display: none; }
 	.rc-custom__steps { gap: 4px; }
 	.rc-custom .rc-custom__step { flex-direction: column; gap: 4px; min-height: 64px; padding: 6px 2px !important; border-radius: 12px !important; font-size: 12px; }
 	.rc-custom__stage { padding: 12px; }

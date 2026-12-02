@@ -7,7 +7,7 @@
 ## What it does
 
 - Five glass types, each in Clear and White. Quantities are entered per colour, with the current price each beside the colour. "See bulk pricing" opens the tier table.
-- The preview switches colour with two swatches. From the design step, glasses not in the order are faded, and viewing one offers to add it (returns to step 1).
+- The preview switches colour with two swatches. From the design step, anything not in the order is faded and offers to be added (back to step 1): a whole glass type, or the other colour of a type that is only ordered in one ("Your Wine Tumbler order is clear only. Would you like to add white too?", which focuses that colour's quantity). Not shown when sending new artwork.
 - The minimum order and price tier apply per glass type (both colours added together).
 - One design is printed on every glass, scaled to that glass's print box, in a fixed centred position.
 - Design: upload a PDF, PNG or SVG, or type up to 3 lines (60 characters) in a Google Font. One print colour from swatches, or a custom CMYK mix behind the last swatch (previewed as an on-screen approximation). Design size slider, 70% to 125%.

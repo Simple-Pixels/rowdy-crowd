@@ -79,7 +79,7 @@ $rowdy_crowd_steps = array(
 				<div class="rc-custom__swatches" role="group" aria-label="<?php esc_attr_e( 'Print colour', 'rowdy-crowd' ); ?>"></div>
 				<div id="rc-custom-mix" class="rc-custom__mix" hidden>
 				<fieldset class="rc-custom__cmyk">
-					<legend class="rc-custom__label"><?php esc_html_e( 'CMYK (change these to match your brand colour)', 'rowdy-crowd' ); ?></legend>
+					<legend class="rc-custom__sr"><?php esc_html_e( 'CMYK', 'rowdy-crowd' ); ?></legend>
 					<?php foreach ( array( 'C', 'M', 'Y', 'K' ) as $rowdy_crowd_channel ) : ?>
 						<label><span><?php echo esc_html( $rowdy_crowd_channel ); ?></span><input type="number" class="rc-custom__input" data-cmyk min="0" max="100" step="1" inputmode="numeric"></label>
 					<?php endforeach; ?>
