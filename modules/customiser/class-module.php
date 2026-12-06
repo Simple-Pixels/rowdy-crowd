@@ -31,6 +31,7 @@ final class Module extends Base_Module {
 	public function register(): void {
 		( new Settings() )->register();
 		( new Designs() )->register();
+		( new Print_Prices() )->register();
 		( new Rest_Controller() )->register();
 		( new Cart() )->register();
 		( new Orders() )->register();

@@ -130,6 +130,8 @@ Module hooks are listed in each module's README (e.g. `rowdy_crowd_region`, `row
 | Version | Notes |
 | --- | --- |
 | 0.7.2 | Customiser: CMYK fields moved behind a custom colour swatch. |
+| 0.12.1 | Customiser: "Print on both sides" switch (extra line priced from the print cost, multiplier setting), and dummy printed prices for the champagne flute and beer schooner. |
+| 0.12.0 | Customiser, from the client's feedback: printed price lists per variation (print included, no separate fee where set; wine tumbler, gin balloon and tiny taster loaded), JPG uploads, multi-colour logos accepted and flagged for staff (background removed from the picture's corners), 48 searchable Google Fonts loaded on demand, white only for the wine tumbler and champagne flute. |
 | 0.11.3 | Customiser: + and - move in round steps (10, 50, 100) instead of 1. |
 | 0.11.2 | Customiser: opening from a range page keeps the normal four-step wizard and just starts on the design step (the compact "Add more glassware" row from 0.11.0 is gone). |
 | 0.11.1 | Customiser: "No, preview clear" on the add-the-other-colour prompt, and a colour picker for the custom CMYK colour. |

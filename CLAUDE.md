@@ -50,10 +50,10 @@ From the scoping doc and rough hours estimate (Oct 2026). Items marked *(plugin)
 
 Built in `modules/customiser/`. See its README.
 
-- Five glass types, each Clear or White. Mixed orders share one design, scaled per glass, centred and not movable.
+- Five glass types. White exists only for the wine tumbler and champagne flute. Mixed orders share one design, scaled per glass, centred and not movable.
 - Minimum order and price tiers apply per glass type. Any quantity from the minimum. Above the top online tier: request a quote.
-- Upload PDF, PNG or SVG (print resolution, one colour with shades flattened to solid; **block** files that fail), or a message in Google Fonts. Colour swatches or a CMYK mix for both; design size adjustable within limits.
-- Print fee is a separate line item (amount adjustable).
+- Upload PDF, PNG, JPG or SVG (print resolution), or a message in a searchable list of Google Fonts. Artwork is flattened to one colour with the background removed; **more than one colour is accepted and flagged** so staff recreate it in the chosen colour. Colour swatches or any colour (picker and CMYK); design size adjustable within limits.
+- Pricing: printed price lists per variation (print included, as on the live site) where set, otherwise blank price plus a print fee line (amount adjustable). Printed lists can set their own quote limit. A "print on both sides" switch adds a line of (multiplier - 1) times the print cost.
 - Payment before approval. Staff Approve or Request changes (Print approvals screen); refunds are manual. Changes requested emails a link to `/update-artwork/` where the customer sends new artwork.
 - Files travel as base64 text because Cloudflare's WAF blocks binary uploads. Originals are not private on Kinsta (open_basedir), only unguessable.
 - Event date required, minimum 3 days ahead, with a longer lead time warning. Admin email address is a dashboard setting.

@@ -123,14 +123,7 @@ final class Cart {
 			return;
 		}
 
-		$totals = array();
-
-		foreach ( $cart->get_cart() as $item ) {
-			if ( ! empty( $item['rc_design'] ) ) {
-				$group            = $item['rc_design'] . ':' . $item['product_id'];
-				$totals[ $group ] = ( $totals[ $group ] ?? 0 ) + (int) $item['quantity'];
-			}
-		}
+		$totals = self::type_totals( $cart );
 
 		foreach ( $cart->get_cart() as $item ) {
 			if ( empty( $item['rc_design'] ) ) {
@@ -152,7 +145,26 @@ final class Cart {
 	}
 
 	/**
-	 * Adds the print fee (per glass or once, as set in the settings).
+	 * Quantity of each glass type in a design, colours added together: the tier follows this, not the single line.
+	 *
+	 * @param \WC_Cart $cart The cart.
+	 * @return array<string, int> Keyed "design:product".
+	 */
+	private static function type_totals( $cart ): array {
+		$totals = array();
+
+		foreach ( $cart->get_cart() as $item ) {
+			if ( ! empty( $item['rc_design'] ) ) {
+				$group            = $item['rc_design'] . ':' . $item['product_id'];
+				$totals[ $group ] = ( $totals[ $group ] ?? 0 ) + (int) $item['quantity'];
+			}
+		}
+
+		return $totals;
+	}
+
+	/**
+	 * Adds the print fee for lines that have no printed price list, and the extra for printing on both sides.
 	 *
 	 * @param \WC_Cart $cart The cart.
 	 */
@@ -161,18 +173,46 @@ final class Cart {
 			return;
 		}
 
-		$units = 0;
+		$totals     = self::type_totals( $cart );
+		$multiplier = max( 1.0, (float) Settings::get( 'double_multiplier' ) );
+		$print_fee  = (float) Settings::get( 'print_fee' );
+		$per_unit   = 'unit' === Settings::get( 'fee_basis' );
+		$fee_units  = 0;
+		$fee_double = 0;
+		$extra      = 0.0;
 
 		foreach ( $cart->get_cart() as $item ) {
-			if ( ! empty( $item['rc_design'] ) ) {
-				$units += (int) $item['quantity'];
+			if ( empty( $item['rc_design'] ) ) {
+				continue;
+			}
+
+			$design   = Designs::get( (int) $item['rc_design'] );
+			$two      = $design && ! empty( $design['params']['double_sided'] );
+			$quantity = (int) $item['quantity'];
+			$cost     = Catalogue::print_cost( (int) $item['variation_id'], $totals[ $item['rc_design'] . ':' . $item['product_id'] ] );
+
+			if ( null === $cost ) {
+				// No printed price list: the print fee covers the printing.
+				$fee_units += $quantity;
+				$fee_double += $two ? $quantity : 0;
+			} elseif ( $two ) {
+				// The printed price already includes one side; the other side costs the multiplier on that print cost.
+				$extra += $quantity * $cost * ( $multiplier - 1 );
 			}
 		}
 
-		$amount = (float) Settings::get( 'print_fee' ) * ( 'unit' === Settings::get( 'fee_basis' ) ? $units : 1 );
+		$amount = $print_fee * ( $per_unit ? $fee_units : 1 );
 
-		if ( $units && $amount > 0 ) {
+		if ( $fee_units && $amount > 0 ) {
 			$cart->add_fee( __( 'Custom print fee', 'rowdy-crowd' ), $amount, true );
+		}
+
+		if ( $fee_double ) {
+			$extra += $print_fee * ( $multiplier - 1 ) * ( $per_unit ? $fee_double : 1 );
+		}
+
+		if ( $extra > 0 ) {
+			$cart->add_fee( __( 'Double-sided printing', 'rowdy-crowd' ), round( $extra, 2 ), true );
 		}
 	}
 
@@ -272,6 +312,14 @@ final class Cart {
 			: ( $revision['original_name'] ?? __( 'Uploaded artwork', 'rowdy-crowd' ) );
 
 		$rows[ __( 'Print colour', 'rowdy-crowd' ) ] = self::ink_label( $params['ink'] );
+
+		if ( ! empty( $params['double_sided'] ) ) {
+			$rows[ __( 'Printing', 'rowdy-crowd' ) ] = __( 'Both sides', 'rowdy-crowd' );
+		}
+
+		if ( ! empty( $params['multi_colour'] ) ) {
+			$rows[ __( 'Artwork note', 'rowdy-crowd' ) ] = __( 'More than one colour: we will recreate it in your chosen colour', 'rowdy-crowd' );
+		}
 
 		if ( ! empty( $params['event_date'] ) ) {
 			$rows[ __( 'Event date', 'rowdy-crowd' ) ] = wp_date( get_option( 'date_format' ), strtotime( $params['event_date'] . ' 12:00:00' ) );

@@ -6,15 +6,16 @@
 
 ## What it does
 
-- Five glass types, each in Clear and White. Quantities are entered per colour, with the current price each beside the colour. "See bulk pricing" opens the tier table.
+- Five glass types. Only the wine tumbler and champagne flute come in White as well as Clear; the others are clear only. Quantities are entered per colour, with the current price each beside the colour. "See bulk pricing" opens the tier table.
 - The preview switches colour with two swatches. From the design step, anything not in the order is faded and offers to be added (back to step 1): a whole glass type, or the other colour of a type that is only ordered in one ("Your Wine Tumbler order is clear only. Would you like to add white too?", which focuses that colour's quantity). A second button, "No, preview clear", goes back to the colour that is in the order. Not shown when sending new artwork.
 - The minimum order and price tier apply per glass type (both colours added together).
 - One design is printed on every glass, scaled to that glass's print box, in a fixed centred position.
-- Design: upload a PDF, PNG or SVG, or type up to 3 lines (60 characters) in a Google Font. One print colour from swatches, or a custom colour behind the last swatch: a colour picker plus CMYK fields that stay in step (the picker's RGB is converted to CMYK; previewed as an on-screen approximation). Design size slider, 70% to 125%.
-- Shades of one colour (gradients, tints, greys) are accepted and flattened to solid ink; white is knocked out unless the whole design is white. Uploads are blocked if too small, clearly more than one colour, blank, over the size limit, or (SVG) containing embedded pictures.
+- Design: upload a PDF, PNG, JPG or SVG, or type up to 3 lines (60 characters) in one of 48 Google Fonts (searchable list; a font is only downloaded when it is picked). One print colour from swatches, or a custom colour behind the last swatch: a colour picker plus CMYK fields that stay in step (the picker's RGB is converted to CMYK; previewed as an on-screen approximation). Design size slider, 70% to 125%.
+- Artwork is flattened to one solid colour: shades of one colour are fine, and the background is knocked out (white, or the colour in the picture's corners, so a JPG of white lettering on black works). A logo with **more than one colour is accepted, not blocked**: the preview shows it as one colour, the customer is told we will recreate it in their chosen colour, and the design is flagged (`multi_colour`) for staff: a badge in Print approvals, a warning on the design, a line in the team email and an "Artwork note" on the order item. Uploads are still blocked if too small, blank, over the size limit, or (SVG) containing embedded pictures.
 - White print on white glass is blocked.
+- **Print on both sides** is a switch on the design step (no preview change). It adds its own line, "Double-sided printing": the print cost of each glass times the multiplier setting (default 1.5, so the back adds half as much again). The print cost is the printed price less the blank price at the same quantity, or the print fee for glass types without a printed list. Staff see "Double-sided" in the list, on the design and in the order item ("Printing: Both sides").
 - Event date is required and must meet the minimum lead time (Next stays disabled, with a contact link). It also warns inside the longer warning window.
-- A print fee is added as its own line. Over the quote threshold the button becomes "Request a quote" and links to the Contact page.
+- **Pricing.** Where a variation has a printed price list (print included, as on the live site) the customiser uses it and adds no fee. Otherwise it uses the blank price plus the print fee as its own line. Tiers are counted per glass type (colours combined). Over the quote limit, the button becomes "Request a quote" and links to the Contact page.
 
 ## Settings
 
@@ -22,7 +23,8 @@ WooCommerce → Customiser (option `rowdy_crowd_customiser`), also linked from P
 
 | Setting | Default |
 | --- | --- |
-| Print fee ($, ex GST) | 1.00 (**placeholder**) |
+| Print fee ($, ex GST) | 1.00 (**placeholder**; only for glass types without a printed price list) |
+| Double-sided printing costs | 1.5 times the print cost (**assumption** from the old quoting rule) |
 | Fee charged | Per glass |
 | Quote above (per glass type) | 2520 |
 | Minimum lead time (days) | 3 |
@@ -35,11 +37,18 @@ WooCommerce → Customiser (option `rowdy_crowd_customiser`), also linked from P
 
 ## Glassware and prices
 
-Defined in `Catalogue::definitions()` (filter `rowdy_crowd_customiser_glasses`): product ID, variation ID per colour, photo and print box. Prices and minimums come from each variation's `_rc_tiers` meta (`min|price` per line). A glass with no tiers is hidden.
+Defined in `Catalogue::definitions()` (filter `rowdy_crowd_customiser_glasses`): product ID, variation ID per colour, photo and print box.
 
-The product and variation IDs are those of the AU staging site. Gin Balloon, Beer Schooner and Tiny Taster have no Clear/White variations in WooCommerce, so both colours use one variation.
+**Prices come from the product variations**, edited in WooCommerce under each variation:
 
-Photos are in `assets/glasses/` (1000 × 1000 WebP, white background). A colour with no photo of its own borrows the other colour's and is marked `placeholder` in the code: gin balloon, beer schooner and tiny taster white. The mockup then shows "Sorry, we don't have a mockup for this one yet." over the photo (the design still previews on the borrowed glass). To replace one, add the photo, point `image` at it and remove `placeholder`. A colour can have its own print `box` when its photo's glass sits differently (the clear champagne flute does).
+- **Printed quantity price tiers** (this module, `_rc_print_tiers`): the whole price of a printed glass, ex GST. One per line, `minimum|price`, for example `50|5.98`. An optional last line such as `2520|quote` sets where quoting starts for that glass (otherwise the Quote above setting applies). The first line is the minimum order.
+- **Quantity price tiers** (the site's bulk pricing, `_rc_tiers`): blank prices, used with the print fee when there is no printed list.
+
+Loaded so far from the live site copy: wine tumbler clear and white, gin balloon, tiny taster. **The champagne flute and beer schooner use DUMMY prices** (a copy of the wine tumbler list, marked with a `# DUMMY` first line in the variation's box) until the real lists are supplied.
+
+The product and variation IDs are those of the AU staging site. The gin balloon, beer schooner and tiny taster are clear only (the beer schooner's two WooCommerce variations, Classic and Tumbler, both map to the one clear variation).
+
+Photos are in `assets/glasses/` (1000 × 1000 WebP, white background). A colour with no photo of its own can borrow another colour's and be marked `placeholder` in the code (the mockup then shows "Sorry, we don't have a mockup for this one yet."); none do now. A colour can have its own print `box` when its photo's glass sits differently (the clear champagne flute does).
 
 Other filters: `rowdy_crowd_customiser_print_colours`, `rowdy_crowd_customiser_fonts`.
 
@@ -97,8 +106,8 @@ Designs that never reach an order are deleted after 30 days (daily cron `rowdy_c
 - The colour and resolution checks run in the browser only. The server checks file type, safety and PNG size, but does not re-check the colour count.
 - Only page 1 of a PDF is used. Resolution inside a PDF is not checked, so a PDF wrapping a small picture can pass.
 - Prices are shown in AUD, ex GST. Currency switching (including how the print fee converts) and hiding the customiser from US visitors are not handled.
-- Gin Balloon, Beer Schooner and Tiny Taster have no white variation in WooCommerce, so a white order is placed on the clear variation and the colour only appears in the item details. Create the variations before launch.
-- Stock is not tracked per colour for those three glasses for the same reason.
+- Gin balloon, beer schooner and tiny taster are clear only, so there is nothing to switch and no white variation is needed.
+- The Print approvals screen shows the font name only (staff recreate text from it); fonts come from Google, so the font itself is not stored with the order.
 - Order status stays Processing while artwork is checked; the design has its own status. Nothing is sent to the printer or Cin7 yet.
 - One customiser per page.
 

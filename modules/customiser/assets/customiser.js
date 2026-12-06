@@ -53,7 +53,8 @@
 			textMask: null,
 			font: config.fonts[ 0 ],
 			ink: config.colours[ 0 ],
-			scale: 1
+			scale: 1,
+			doubleSided: false
 		};
 		var cards = {};
 		var revise = config.revise;
@@ -91,9 +92,8 @@
 		}
 
 		// The tier is set by everything ordered of one glass type, whatever its colour.
-		function unitPrice( glass, colour, quantity ) {
-			var tiers = glass.colours[ colour ].tiers;
-			var price = tiers[ 0 ][ 1 ];
+		function tierPrice( tiers, quantity ) {
+			var price = tiers.length ? tiers[ 0 ][ 1 ] : 0;
 			tiers.forEach( function ( tier ) {
 				if ( quantity >= tier[ 0 ] ) {
 					price = tier[ 1 ];
@@ -102,30 +102,66 @@
 			return price;
 		}
 
+		function unitPrice( glass, colour, quantity ) {
+			return tierPrice( glass.colours[ colour ].tiers, quantity );
+		}
+
+		// What the printing costs on one glass: the printed price less the blank price. Null where the print fee applies instead.
+		function printCost( glass, colour, quantity ) {
+			var data = glass.colours[ colour ];
+
+			return data.printed ? Math.max( 0, unitPrice( glass, colour, quantity ) - tierPrice( data.blank, quantity ) ) : null;
+		}
+
 		function order() {
 			var lines = [];
 			var units = 0;
+			var feeUnits = 0;
 			var goods = 0;
 			var needsQuote = false;
 
 			selectedGlasses().forEach( function ( glass ) {
 				var quantity = typeQuantity( glass );
-				needsQuote = needsQuote || quantity > config.quoteAbove;
+				needsQuote = needsQuote || quantity > glass.quote_above;
 				Object.keys( state.quantities[ glass.key ] ).forEach( function ( colour ) {
 					var count = state.quantities[ glass.key ][ colour ];
 					if ( ! count ) {
 						return;
 					}
 					var price = unitPrice( glass, colour, quantity );
-					lines.push( { glass: glass, colour: colour, count: count, price: price, amount: count * price } );
+					// A printed price list already includes the printing; only the others carry the print fee.
+					var printed = !! glass.colours[ colour ].printed;
+					lines.push( { glass: glass, colour: colour, count: count, price: price, amount: count * price, printed: printed } );
 					units += count;
+					feeUnits += printed ? 0 : count;
 					goods += count * price;
 				} );
 			} );
 
-			var fee = units ? config.printFee * ( config.feePerUnit ? units : 1 ) : 0;
+			var fee = feeUnits ? config.printFee * ( config.feePerUnit ? feeUnits : 1 ) : 0;
 
-			return { lines: lines, units: units, fee: fee, total: goods + fee, needsQuote: needsQuote };
+			// Printing on both sides: the print cost of each line times the multiplier, less the side already priced in.
+			var extra = 0;
+			if ( state.doubleSided ) {
+				var multiplier = Math.max( 1, config.doubleMultiplier );
+				var feeDouble = 0;
+
+				lines.forEach( function ( line ) {
+					var cost = printCost( line.glass, line.colour, typeQuantity( line.glass ) );
+
+					if ( null === cost ) {
+						feeDouble += line.count;
+					} else {
+						extra += line.count * cost * ( multiplier - 1 );
+					}
+				} );
+				if ( feeDouble ) {
+					extra += config.printFee * ( multiplier - 1 ) * ( config.feePerUnit ? feeDouble : 1 );
+				}
+				extra = Math.round( extra * 100 ) / 100;
+			}
+
+			return { lines: lines, units: units, feeUnits: feeUnits, fee: fee, extra: extra, total: goods + fee + extra, needsQuote: needsQuote };
 		}
 
 		/* ---------- Validation ---------- */
@@ -277,6 +313,8 @@
 			var dots = $( '[data-role="preview-colour"]' );
 			var designing = 1 === state.step || 2 === state.step;
 			dots.textContent = '';
+			// Only the wine tumbler and champagne flute come in more than one colour: nothing to switch otherwise.
+			dots.hidden = Object.keys( state.preview.glass.colours ).length < 2;
 			Object.keys( state.preview.glass.colours ).forEach( function ( key ) {
 				var label = state.preview.glass.colours[ key ].label;
 				var button = el( 'button', { type: 'button', 'data-colour': key, title: label, 'aria-label': label, 'aria-pressed': String( key === state.preview.colour ) } );
@@ -387,9 +425,9 @@
 					if ( total < glass.min ) {
 						hint.hidden = false;
 						hint.textContent = fill( text.needMore, glass.min - total );
-					} else if ( total > config.quoteAbove ) {
+					} else if ( total > glass.quote_above ) {
 						hint.hidden = false;
-						hint.textContent = fill( text.tooMany, config.quoteAbove.toLocaleString( 'en-AU' ) );
+						hint.textContent = fill( text.tooMany, glass.quote_above.toLocaleString( 'en-AU' ) );
 					}
 				}
 
@@ -502,7 +540,7 @@
 
 			keys.forEach( function ( key ) {
 				glass.colours[ key ].tiers.forEach( function ( tier ) {
-					if ( tier[ 0 ] <= config.quoteAbove && -1 === starts.indexOf( tier[ 0 ] ) ) {
+					if ( tier[ 0 ] <= glass.quote_above && -1 === starts.indexOf( tier[ 0 ] ) ) {
 						starts.push( tier[ 0 ] );
 					}
 				} );
@@ -518,16 +556,19 @@
 				return el( 'th', { scope: 'col', text: glass.colours[ key ].label } );
 			} ) ) ) );
 			starts.forEach( function ( start, index ) {
-				var end = index + 1 < starts.length ? starts[ index + 1 ] - 1 : config.quoteAbove;
+				var end = index + 1 < starts.length ? starts[ index + 1 ] - 1 : glass.quote_above;
 				body.appendChild( el( 'tr', {}, [ el( 'th', { scope: 'row', text: number( start ) + ' – ' + number( end ) } ) ].concat( keys.map( function ( key ) {
 					return el( 'td', { text: money( unitPrice( glass, key, start ) ) } );
 				} ) ) ) );
 			} );
 			body.appendChild( el( 'tr', {}, [
-				el( 'th', { scope: 'row', text: fill( text.overQty, number( config.quoteAbove ) ) } ),
+				el( 'th', { scope: 'row', text: fill( text.overQty, number( glass.quote_above ) ) } ),
 				el( 'td', { colspan: String( keys.length ), text: text.requestQuote } )
 			] ) );
-			prices.querySelector( 'p' ).textContent = fill( config.feePerUnit ? text.noteUnit : text.noteOrder, money( config.printFee ) );
+			var allPrinted = keys.every( function ( key ) {
+				return glass.colours[ key ].printed;
+			} );
+			prices.querySelector( 'p' ).textContent = allPrinted ? text.notePrinted : fill( config.feePerUnit ? text.noteUnit : text.noteOrder, money( config.printFee ) );
 			prices.showModal();
 		}
 
@@ -599,6 +640,7 @@
 			fileRun++;
 			state.upload = null;
 			state.file = null;
+			state.multiColour = false;
 			state.fileName = '';
 			$( '.rc-custom__file' ).value = '';
 			$( '[data-action="clear-file"]' ).hidden = true;
@@ -622,8 +664,9 @@
 				state.upload = result.mask;
 				state.file = file;
 				state.fileName = file.name;
+				state.multiColour = !! result.mask.multiColour;
 				$( '[data-action="clear-file"]' ).hidden = false;
-				setStatus( fill( text.fileOk, file.name ) + ( result.pages > 1 ? ' ' + text.pdfPages : '' ), 'ok' );
+				setStatus( fill( text.fileOk, file.name ) + ( result.pages > 1 ? ' ' + text.pdfPages : '' ) + ( state.multiColour ? ' ' + text.multiColour : '' ), state.multiColour ? 'warn' : 'ok' );
 				renderPreviews();
 				update();
 			} ).catch( function ( error ) {
@@ -634,9 +677,29 @@
 			} );
 		}
 
+		// Google loads each font when it is first picked; the list itself only needs the font names (see Catalogue::fonts_preview_url).
+		var fontLoads = {};
+
+		function ensureFont( font ) {
+			if ( ! fontLoads[ font.name ] ) {
+				fontLoads[ font.name ] = new Promise( function ( resolve ) {
+					var link = el( 'link', { rel: 'stylesheet', href: font.css } );
+					link.onload = resolve;
+					link.onerror = resolve;
+					document.head.appendChild( link );
+				} );
+			}
+
+			return fontLoads[ font.name ];
+		}
+
 		function refreshText() {
 			var run = ++textRun;
-			window.rowdyCrowdArtwork.fromText( state.message, state.font ).then( function ( mask ) {
+			var font = state.font;
+
+			ensureFont( font ).then( function () {
+				return window.rowdyCrowdArtwork.fromText( state.message, font );
+			} ).then( function ( mask ) {
 				if ( run !== textRun ) {
 					return;
 				}
@@ -717,7 +780,20 @@
 					} );
 					refreshText();
 				} );
+				button.dataset.name = font.name.toLowerCase();
 				$( '.rc-custom__fonts' ).appendChild( button );
+			} );
+
+			$( '.rc-custom__font-search' ).addEventListener( 'input', function ( event ) {
+				var term = event.target.value.trim().toLowerCase();
+				var shown = 0;
+
+				$( '.rc-custom__fonts' ).querySelectorAll( 'button' ).forEach( function ( button ) {
+					button.hidden = '' !== term && -1 === button.dataset.name.indexOf( term );
+					shown += button.hidden ? 0 : 1;
+				} );
+				$( '.rc-custom__nofonts' ).hidden = 0 !== shown;
+				$( '.rc-custom__nofonts' ).textContent = text.noFonts;
 			} );
 
 			config.colours.forEach( function ( ink ) {
@@ -756,6 +832,11 @@
 				field.addEventListener( 'change', function () {
 					field.value = channelValue( field );
 				} );
+			} );
+
+			$( '.rc-custom__double' ).addEventListener( 'change', function ( event ) {
+				state.doubleSided = event.target.checked;
+				update();
 			} );
 
 			var size = $( '#rc-custom-size' );
@@ -823,13 +904,19 @@
 
 			current.lines.forEach( function ( line ) {
 				var label = line.colour && line.glass.colours[ line.colour ].label + ' ' + line.glass.name;
-				row( label, line.count.toLocaleString( 'en-AU' ) + ' × ' + money( line.price ), money( line.amount ), '', line );
+				row( label, line.count.toLocaleString( 'en-AU' ) + ' × ' + money( line.price ) + ( line.printed ? ', ' + text.inclPrint : '' ), money( line.amount ), '', line );
 			} );
-			row( text.printFee, config.feePerUnit ? current.units.toLocaleString( 'en-AU' ) + ' × ' + money( config.printFee ) : '', money( current.fee ) );
+			if ( current.extra ) {
+				row( text.doubleSidedRow, text.doubleBack, money( current.extra ) );
+			}
+			if ( current.feeUnits ) {
+				row( text.printFee, config.feePerUnit ? current.feeUnits.toLocaleString( 'en-AU' ) + ' × ' + money( config.printFee ) : '', money( current.fee ) );
+			}
 
 			[
-				[ text.design, 'upload' === state.mode ? text.artwork + ': ' + state.fileName : text.message + ' (' + state.font.name + '): ' + state.message.trim() ],
+				[ text.design, 'upload' === state.mode ? text.artwork + ': ' + state.fileName + ( state.multiColour ? ' (' + text.multiColourShort + ')' : '' ) : text.message + ' (' + state.font.name + '): ' + state.message.trim() ],
 				[ text.printColour, inkLabel() ],
+				state.doubleSided ? [ text.printing, text.bothSides ] : null,
 				// Only what differs from the defaults is worth a line.
 				Math.round( state.scale * 100 ) === 100 ? null : [ text.size, Math.round( state.scale * 100 ) + '%' ],
 				[ text.eventDate, dateField.value ? new Date( dateField.value + 'T00:00:00' ).toLocaleDateString( 'en-AU', { day: 'numeric', month: 'long', year: 'numeric' } ) : text.notGiven ],
@@ -1039,6 +1126,8 @@
 				} ),
 				eventDate: dateField.value,
 				notes: $( '#rc-custom-notes' ).value,
+				multiColour: 'upload' === state.mode && !! state.multiColour,
+				doubleSided: state.doubleSided,
 				approved: approve.checked
 			};
 		}
@@ -1243,6 +1332,7 @@
 				$( '[data-role="staff-note"]' ).textContent = text.staffNote + ': ' + revise.note;
 			}
 
+			state.doubleSided = !! revise.params.double_sided;
 			applySaved( revise.params );
 		}
 

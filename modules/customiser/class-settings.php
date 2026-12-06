@@ -22,6 +22,7 @@ final class Settings {
 
 	private const DEFAULTS = array(
 		'print_fee'                => '1.00',
+		'double_multiplier'        => '1.5',
 		'fee_basis'                => 'unit',
 		'quote_above'              => '2520',
 		'lead_days'                => '14',
@@ -125,10 +126,11 @@ final class Settings {
 		return array(
 			'pricing' => array(
 				'title'  => __( 'Pricing and ordering', 'rowdy-crowd' ),
-				'intro'  => __( 'Glass prices and minimums come from each product variation (Quantity price tiers).', 'rowdy-crowd' ),
+				'intro'  => __( 'Prices and minimums come from each product variation: Printed quantity price tiers where set (print included), otherwise Quantity price tiers plus the print fee below.', 'rowdy-crowd' ),
 				'fields' => array(
-					'print_fee'     => array( __( 'Print fee ($, ex GST)', 'rowdy-crowd' ), 'number', __( 'Added to the order as its own line.', 'rowdy-crowd' ) ),
+					'print_fee'     => array( __( 'Print fee ($, ex GST)', 'rowdy-crowd' ), 'number', __( 'Only for glass types without a printed price list (set per variation, under Printed quantity price tiers). Added to the order as its own line.', 'rowdy-crowd' ) ),
 					'fee_basis'     => array( __( 'Print fee is charged', 'rowdy-crowd' ), 'select', '' ),
+					'double_multiplier' => array( __( 'Double-sided printing costs', 'rowdy-crowd' ), 'number', __( 'A multiple of the print cost (the printed price less the blank price, or the print fee). 1.5 means the back adds half as much again. Shown as its own line.', 'rowdy-crowd' ) ),
 					'quote_above'   => array( __( 'Quote above (quantity per glass type)', 'rowdy-crowd' ), 'number', __( 'Larger quantities are sent to a quote request instead of the cart.', 'rowdy-crowd' ) ),
 					'min_lead_days' => array( __( 'Minimum lead time (days)', 'rowdy-crowd' ), 'number', __( 'Customers cannot choose an event date closer than this.', 'rowdy-crowd' ) ),
 					'lead_days'     => array( __( 'Lead time warning (days)', 'rowdy-crowd' ), 'number', __( 'Customers are warned when their event is closer than this.', 'rowdy-crowd' ) ),
@@ -248,6 +250,7 @@ final class Settings {
 		$clean = array(
 			'print_fee' => (string) max( 0, round( (float) ( $input['print_fee'] ?? 0 ), 2 ) ),
 			'fee_basis' => 'order' === ( $input['fee_basis'] ?? '' ) ? 'order' : 'unit',
+			'double_multiplier' => (string) max( 1, min( 5, round( (float) ( $input['double_multiplier'] ?? 1.5 ), 2 ) ) ),
 		);
 
 		foreach ( array( 'quote_above', 'min_lead_days', 'lead_days', 'min_pixels', 'max_upload_mb' ) as $key ) {
@@ -303,7 +306,7 @@ final class Settings {
 				esc_attr( $id ),
 				esc_attr( $name ),
 				esc_attr( 'notify_email' === $key ? (string) ( $saved[ $key ] ?? '' ) : self::get( $key ) ),
-				'print_fee' === $key ? ' step="0.01" min="0"' : ''
+				'print_fee' === $key ? ' step="0.01" min="0"' : ( 'double_multiplier' === $key ? ' step="0.05" min="1" max="5"' : '' )
 			);
 		}
 

@@ -167,7 +167,7 @@ final class Approvals {
 			echo '<tr>';
 			echo '<td>' . ( $thumb ? '<a href="' . esc_url( $url ) . '"><img src="' . esc_url( $thumb ) . '" width="64" height="64" alt=""></a>' : '' ) . '</td>';
 			/* translators: 1: design number, 2: order number. */
-			echo '<td><strong><a href="' . esc_url( $url ) . '">' . esc_html( sprintf( __( 'Design #%1$d', 'rowdy-crowd' ), $design['id'] ) ) . '</a></strong><br><a href="' . esc_url( $order->get_edit_order_url() ) . '">' . esc_html( sprintf( __( 'Order #%s', 'rowdy-crowd' ), $order->get_order_number() ) ) . '</a></td>';
+			echo '<td><strong><a href="' . esc_url( $url ) . '">' . esc_html( sprintf( __( 'Design #%1$d', 'rowdy-crowd' ), $design['id'] ) ) . '</a></strong>' . ( ! empty( $design['params']['double_sided'] ) ? ' <span class="rc-status">' . esc_html__( 'Double-sided', 'rowdy-crowd' ) . '</span>' : '' ) . ( ! empty( $design['params']['multi_colour'] ) ? ' <span class="rc-status rc-status--changes_requested">' . esc_html__( 'Multi-colour', 'rowdy-crowd' ) . '</span>' : '' ) . '<br><a href="' . esc_url( $order->get_edit_order_url() ) . '">' . esc_html( sprintf( __( 'Order #%s', 'rowdy-crowd' ), $order->get_order_number() ) ) . '</a></td>';
 			echo '<td>' . esc_html( $order->get_formatted_billing_full_name() ) . '<br><a href="mailto:' . esc_attr( $order->get_billing_email() ) . '">' . esc_html( $order->get_billing_email() ) . '</a></td>';
 			echo '<td>' . wp_kses( implode( '<br>', array_map( 'esc_html', $lines ) ), array( 'br' => array() ) ) . '</td>';
 			echo '<td>' . wp_kses_post( self::event_date_html( (string) ( $design['params']['event_date'] ?? '' ) ) ) . '</td>';
@@ -265,6 +265,14 @@ final class Approvals {
 
 		// Print file.
 		echo '<div class="rc-card"><h2>' . esc_html__( 'Print file', 'rowdy-crowd' ) . '</h2>';
+
+		if ( ! empty( $params['double_sided'] ) ) {
+			echo '<div class="notice notice-info inline"><p><strong>' . esc_html__( 'Double-sided.', 'rowdy-crowd' ) . '</strong> ' . esc_html__( 'Print the design on the back as well as the front.', 'rowdy-crowd' ) . '</p></div>';
+		}
+
+		if ( ! empty( $params['multi_colour'] ) ) {
+			echo '<div class="notice notice-warning inline"><p><strong>' . esc_html__( 'More than one colour.', 'rowdy-crowd' ) . '</strong> ' . esc_html( sprintf( /* translators: %s: print colour. */ __( 'The customer was told we will recreate this logo in %s and check it before printing.', 'rowdy-crowd' ), Cart::ink_label( $ink ) ) ) . '</p></div>';
+		}
 
 		if ( 'text' === $params['mode'] ) {
 			echo '<p class="rc-message">' . nl2br( esc_html( (string) $params['message'] ) ) . '</p>';

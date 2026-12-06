@@ -304,6 +304,7 @@
 .rc-custom__message { padding: 12px 14px; border: 1px solid var(--rc-border); border-radius: 12px; background: var(--rc-surface); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
 
 .rc-custom__status.is-ok { background: #e5f7f6; border-color: var(--rc-teal); }
+.rc-custom__status.is-warn { background: #fff4e5; border-color: #e59a2f; color: #6e3b00; }
 .rc-custom__status.is-error,
 .rc-custom__message.is-error { background: #fdecec; border-color: #c8102e; color: #8a0b20; }
 .rc-custom__alert { background: #fff4e5; border-color: #e59a2f; color: #6e3b00; }
@@ -329,6 +330,19 @@
 .rc-custom label[for="rc-custom-size"] { margin-top: 20px; }
 .rc-custom .rc-custom__size { width: 100%; height: 32px; margin: -8px 0 0; accent-color: var(--rc-pink); }
 .rc-custom__hint a { margin-left: 4px; color: var(--rc-text); font-weight: 600; text-decoration: underline; }
+
+/* ---------- Print on both sides switch ---------- */
+
+.rc-custom__switch { display: flex; align-items: flex-start; gap: 14px; margin-top: 8px; cursor: pointer; }
+.rc-custom .rc-custom__switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.rc-custom__switch-track { position: relative; flex: none; width: 48px; height: 28px; margin-top: 2px; background: #cfcac5; border-radius: 250px; transition: background-color .2s; }
+.rc-custom__switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: translate .2s; }
+.rc-custom__switch input:checked + .rc-custom__switch-track { background: var(--rc-pink); }
+.rc-custom__switch input:checked + .rc-custom__switch-track::after { translate: 20px 0; }
+.rc-custom__switch input:focus-visible + .rc-custom__switch-track { outline: 3px solid var(--rc-pink); outline-offset: 2px; }
+.rc-custom__switch-text { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.4; }
+.rc-custom__switch-text small { font-size: 13px; color: var(--rc-muted); }
+.rc-custom--revise .rc-custom__switch { display: none; }
 
 /* ---------- Sending new artwork, and the finished message ---------- */
 
@@ -373,7 +387,7 @@
 .rc-custom .rc-custom__prices th:first-child { text-align: left; }
 .rc-custom .rc-custom__prices tbody th { font-weight: 500; }
 
-.rc-custom__fonts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rc-custom__fonts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 300px; padding: 2px; overflow-y: auto; overscroll-behavior: contain; }
 
 .rc-custom .rc-custom__fonts button {
 	min-height: 50px;
