@@ -93,10 +93,29 @@
 		return ( total - best ) / total;
 	}
 
+	// Colour of a picture's background: the four corners when they agree, otherwise white.
+	function cornerColour( data, width, height ) {
+		var spots = [ 0, width - 1, ( height - 1 ) * width, height * width - 1 ].map( function ( pixel ) {
+			var at = pixel * 4;
+			return [ data[ at ], data[ at + 1 ], data[ at + 2 ] ];
+		} );
+		var average = [ 0, 1, 2 ].map( function ( channel ) {
+			return spots.reduce( function ( sum, spot ) {
+				return sum + spot[ channel ];
+			}, 0 ) / spots.length;
+		} );
+		var agree = spots.every( function ( spot ) {
+			return Math.hypot( spot[ 0 ] - average[ 0 ], spot[ 1 ] - average[ 1 ], spot[ 2 ] - average[ 2 ] ) < 30;
+		} );
+
+		return agree ? average : [ 255, 255, 255 ];
+	}
+
 	/**
 	 * Checks that a canvas holds one colour (any shades of it) and returns its trimmed ink
-	 * mask, flattened so every shade prints solid. White is background, unless the whole
-	 * design is white on a transparent file.
+	 * mask, flattened so every shade prints solid. The background (white, or the colour in the picture's corners) is
+	 * knocked out, unless the whole design is white on a transparent file. More than one colour is not an error: the
+	 * mask is flagged (`multiColour`) and the team recreates the logo in the chosen colour.
 	 */
 	function toMask( source ) {
 		var width = source.width;
@@ -127,6 +146,7 @@
 			}
 		}
 
+		var bg = transparent ? [ 255, 255, 255 ] : cornerColour( data, width, height );
 		var mask = new Uint8ClampedArray( pixels );
 		var distances = new Float32Array( pixels );
 		var counts = { neutral: 0, hues: new Array( 36 ).fill( 0 ) };
@@ -136,7 +156,7 @@
 		var inked = 0;
 
 		for ( i = 0; i < data.length; i += 4 ) {
-			var distance = Math.hypot( 255 - data[ i ], 255 - data[ i + 1 ], 255 - data[ i + 2 ] );
+			var distance = Math.hypot( bg[ 0 ] - data[ i ], bg[ 1 ] - data[ i + 1 ], bg[ 2 ] - data[ i + 2 ] );
 			distances[ i / 4 ] = distance;
 			if ( data[ i + 3 ] > 140 ) {
 				solid++;
@@ -148,13 +168,13 @@
 		}
 
 		var allWhite = transparent && coloured < solid * 0.05;
-		// Distance from white at which a pixel prints fully solid.
-		var full = Math.max( 40, Math.min( 90, furthest * 0.4 ) );
+		// Distance from the background at which a pixel prints fully solid. Below 25 is background (JPEG noise, off-white).
+		var full = Math.max( 60, Math.min( 90, furthest * 0.4 ) );
 
 		for ( i = 0; i < data.length; i += 4 ) {
 			var cover = transparent ? clamp( ( data[ i + 3 ] - 40 ) / 100 ) : 1;
 			if ( ! allWhite ) {
-				cover *= clamp( ( distances[ i / 4 ] - 15 ) / ( full - 15 ) );
+				cover *= clamp( ( distances[ i / 4 ] - 25 ) / ( full - 25 ) );
 			}
 			mask[ i / 4 ] = Math.round( cover * 255 );
 			if ( cover > 0.15 ) {
@@ -168,9 +188,7 @@
 		if ( inked < pixels * 0.001 ) {
 			throw new ArtworkError( 'blank' );
 		}
-		if ( otherColours( counts ) > 0.06 ) {
-			throw new ArtworkError( 'multiColour' );
-		}
+		var multi = otherColours( counts ) > 0.06;
 
 		var left = width;
 		var topEdge = height;
@@ -198,6 +216,8 @@
 
 		var trimmed = makeCanvas( right - left + 1, bottom - topEdge + 1 );
 		trimmed.getContext( '2d' ).drawImage( source, left, topEdge, trimmed.width, trimmed.height, 0, 0, trimmed.width, trimmed.height );
+
+		trimmed.multiColour = multi;
 
 		return trimmed;
 	}
@@ -282,7 +302,7 @@
 		 */
 		fromFile: function ( file, options ) {
 			var extension = ( file.name.split( '.' ).pop() || '' ).toLowerCase();
-			var readers = { png: fromPng, svg: fromSvg, pdf: fromPdf };
+			var readers = { png: fromPng, jpg: fromPng, jpeg: fromPng, svg: fromSvg, pdf: fromPdf };
 
 			if ( ! readers[ extension ] ) {
 				return Promise.reject( new ArtworkError( 'badType' ) );

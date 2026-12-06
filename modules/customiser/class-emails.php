@@ -29,7 +29,9 @@ final class Emails {
 			/* translators: %s: order number. */
 			sprintf( __( 'We have your artwork for order #%s', 'rowdy-crowd' ), $number ),
 			__( 'Thanks, we have your artwork', 'rowdy-crowd' ),
-			self::intro( $order, Settings::email_text( 'submitted' ) ) . self::mockups( $design ) . self::details( $design, $order )
+			self::intro( $order, Settings::email_text( 'submitted' ) )
+				. ( ! empty( $design['params']['multi_colour'] ) ? '<p style="margin:0 0 20px;">' . esc_html__( 'Your logo has more than one colour. We print in one colour, so our team will recreate it in the colour you chose and check it before anything is printed.', 'rowdy-crowd' ) . '</p>' : '' )
+				. self::mockups( $design ) . self::details( $design, $order )
 		);
 
 		self::send(
@@ -210,6 +212,10 @@ final class Emails {
 
 		if ( ! empty( $design['params']['notes'] ) ) {
 			$rows[ __( 'Customer notes', 'rowdy-crowd' ) ] = $design['params']['notes'];
+		}
+
+		if ( ! empty( $design['params']['multi_colour'] ) ) {
+			$rows[ __( 'Logo', 'rowdy-crowd' ) ] = __( 'More than one colour: recreate it in the chosen colour before printing', 'rowdy-crowd' );
 		}
 
 		return '<p style="margin:0 0 20px;">' . esc_html( $lead ) . '</p>'

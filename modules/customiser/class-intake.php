@@ -80,7 +80,7 @@ final class Intake {
 				return self::fail( 'below_min', sprintf( __( 'The minimum order for %1$s is %2$d.', 'rowdy-crowd' ), $glass['name'], $glass['min'] ) );
 			}
 
-			if ( $total > (int) Settings::get( 'quote_above' ) ) {
+			if ( $total > $glass['quote_above'] ) {
 				/* translators: %s: glass name. */
 				return self::fail( 'quote_only', sprintf( __( 'Orders this large (%s) are quoted individually. Please contact us.', 'rowdy-crowd' ), $glass['name'] ) );
 			}
@@ -118,6 +118,10 @@ final class Intake {
 
 		$params = array(
 			'mode'    => $mode,
+			// The browser noticed more than one colour in an uploaded logo: staff recreate it in the chosen colour.
+			'multi_colour' => 'upload' === $mode && ! empty( $data['multiColour'] ),
+			// Printed on the back as well; priced as its own line in the cart.
+			'double_sided' => ! empty( $data['doubleSided'] ),
 			'ink'     => array(
 				'name' => mb_substr( sanitize_text_field( (string) ( $ink['name'] ?? '' ) ), 0, 40 ),
 				'hex'  => $hex,
@@ -307,12 +311,13 @@ final class Intake {
 		$tmp  = (string) $file['tmp_name'];
 		$head = (string) file_get_contents( $tmp, false, null, 0, 16 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 		$ext  = strtolower( (string) pathinfo( (string) $file['name'], PATHINFO_EXTENSION ) );
-		$bad  = self::fail( 'bad_artwork', __( 'We could not accept that file. Please upload a PDF, PNG or SVG.', 'rowdy-crowd' ) );
+		$bad  = self::fail( 'bad_artwork', __( 'We could not accept that file. Please upload a PDF, PNG, JPG or SVG.', 'rowdy-crowd' ) );
 
-		if ( 'png' === $ext ) {
+		if ( in_array( $ext, array( 'png', 'jpg', 'jpeg' ), true ) ) {
 			$info = @getimagesize( $tmp ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			$kind = 'png' === $ext ? IMAGETYPE_PNG : IMAGETYPE_JPEG;
 
-			if ( ! $info || IMAGETYPE_PNG !== $info[2] || str_contains( $head, '<' ) ) {
+			if ( ! $info || $kind !== $info[2] || str_contains( $head, '<' ) ) {
 				return $bad;
 			}
 
@@ -325,7 +330,8 @@ final class Intake {
 				return self::fail( 'low_res', sprintf( __( 'This artwork is too small to print sharply. We need at least %d pixels on its longest side.', 'rowdy-crowd' ), (int) Settings::get( 'min_pixels' ) ) );
 			}
 
-			$mime = 'image/png';
+			$mime = IMAGETYPE_PNG === $kind ? 'image/png' : 'image/jpeg';
+			$ext  = IMAGETYPE_PNG === $kind ? 'png' : 'jpg';
 		} elseif ( 'pdf' === $ext ) {
 			$body = (string) file_get_contents( $tmp ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 
@@ -336,7 +342,7 @@ final class Intake {
 			$mime = 'application/pdf';
 		} elseif ( 'svg' === $ext ) {
 			if ( ! self::svg_is_safe( (string) file_get_contents( $tmp ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-				return self::fail( 'bad_svg', __( 'We could not accept that SVG. Please supply plain vector shapes (no pictures, scripts or links), or upload a PDF or PNG.', 'rowdy-crowd' ) );
+				return self::fail( 'bad_svg', __( 'We could not accept that SVG. Please supply plain vector shapes (no pictures, scripts or links), or upload a PDF, PNG or JPG.', 'rowdy-crowd' ) );
 			}
 
 			$mime = 'image/svg+xml';

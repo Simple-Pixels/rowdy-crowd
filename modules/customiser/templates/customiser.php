@@ -62,9 +62,9 @@ $rowdy_crowd_steps = array(
 
 				<div data-pane="upload">
 					<label class="rc-custom__drop">
-						<input type="file" class="rc-custom__file" accept=".pdf,.png,.svg,application/pdf,image/png,image/svg+xml">
+						<input type="file" class="rc-custom__file" accept=".pdf,.png,.jpg,.jpeg,.svg,application/pdf,image/png,image/jpeg,image/svg+xml">
 						<strong><?php esc_html_e( 'Choose a file or drop it here', 'rowdy-crowd' ); ?></strong>
-						<span><?php esc_html_e( 'PDF, PNG or SVG. One colour (shades of it are fine), print quality (300 dpi).', 'rowdy-crowd' ); ?></span>
+						<span><?php esc_html_e( 'PDF, PNG, JPG or SVG, print quality (300 dpi). One colour is best, but we can work with more.', 'rowdy-crowd' ); ?></span>
 					</label>
 					<p class="rc-custom__status" role="status" hidden></p>
 					<button type="button" class="rc-custom__link" data-action="clear-file" hidden><?php esc_html_e( 'Remove file', 'rowdy-crowd' ); ?></button>
@@ -75,7 +75,9 @@ $rowdy_crowd_steps = array(
 					<textarea id="rc-custom-message" class="rc-custom__input" rows="3" maxlength="60" placeholder="<?php esc_attr_e( 'Sam & Alex, 2027', 'rowdy-crowd' ); ?>"></textarea>
 					<p class="rc-custom__hint"><?php esc_html_e( 'Up to 3 lines and 60 characters.', 'rowdy-crowd' ); ?></p>
 					<span class="rc-custom__label"><?php esc_html_e( 'Font', 'rowdy-crowd' ); ?></span>
+					<input type="search" class="rc-custom__input rc-custom__font-search" placeholder="<?php esc_attr_e( 'Search fonts', 'rowdy-crowd' ); ?>" aria-label="<?php esc_attr_e( 'Search fonts', 'rowdy-crowd' ); ?>" autocomplete="off">
 					<div class="rc-custom__fonts" role="group" aria-label="<?php esc_attr_e( 'Font', 'rowdy-crowd' ); ?>"></div>
+					<p class="rc-custom__hint rc-custom__nofonts" hidden></p>
 				</div>
 
 				<span class="rc-custom__label"><?php esc_html_e( 'Print colour', 'rowdy-crowd' ); ?>: <span class="rc-custom__colour-name"></span></span>
@@ -92,6 +94,11 @@ $rowdy_crowd_steps = array(
 				</div>
 				<label class="rc-custom__label" for="rc-custom-size"><?php esc_html_e( 'Design size', 'rowdy-crowd' ); ?>: <output class="rc-custom__size-value">100%</output></label>
 				<input id="rc-custom-size" class="rc-custom__size" type="range" min="70" max="125" step="5" value="100">
+				<label class="rc-custom__switch">
+					<input type="checkbox" class="rc-custom__double">
+					<span class="rc-custom__switch-track" aria-hidden="true"></span>
+					<span class="rc-custom__switch-text"><strong><?php esc_html_e( 'Print on both sides', 'rowdy-crowd' ); ?></strong><small><?php esc_html_e( 'The same design on the front and back. The extra cost is added to your total.', 'rowdy-crowd' ); ?></small></span>
+				</label>
 				<p class="rc-custom__alert" data-role="colour-alert" role="alert" hidden></p>
 			</section>
 

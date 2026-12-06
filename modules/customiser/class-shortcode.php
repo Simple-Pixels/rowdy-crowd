@@ -47,7 +47,7 @@ final class Shortcode {
 	 */
 	public function register_assets(): void {
 		// phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Google Fonts breaks with an extra query arg.
-		wp_register_style( self::FONTS, Catalogue::fonts_url(), array(), null );
+		wp_register_style( self::FONTS, Catalogue::fonts_preview_url(), array(), null );
 		wp_register_style( self::HANDLE, $this->assets_url . 'customiser.css', array( self::FONTS ), ROWDY_CROWD_VERSION );
 		wp_register_script( self::HANDLE . '-artwork', $this->assets_url . 'artwork.js', array(), ROWDY_CROWD_VERSION, true );
 		wp_register_script( self::HANDLE, $this->assets_url . 'customiser.js', array( self::HANDLE . '-artwork' ), ROWDY_CROWD_VERSION, true );
@@ -112,6 +112,7 @@ final class Shortcode {
 					'font'    => $design['params']['font'],
 					'ink'     => $design['params']['ink'],
 					'scale'   => $design['params']['scale'],
+					'double_sided' => ! empty( $design['params']['double_sided'] ),
 				),
 			)
 		);
@@ -142,9 +143,13 @@ final class Shortcode {
 		$config  = array(
 			'glasses'     => $glasses,
 			'colours'     => Catalogue::print_colours(),
-			'fonts'       => Catalogue::fonts(),
+			'fonts'       => array_map(
+				static fn( array $font ): array => $font + array( 'css' => Catalogue::font_css_url( $font ) ),
+				Catalogue::fonts()
+			),
 			'printFee'    => (float) Settings::get( 'print_fee' ),
 			'feePerUnit'  => 'unit' === Settings::get( 'fee_basis' ),
+			'doubleMultiplier' => (float) Settings::get( 'double_multiplier' ),
 			'quoteAbove'  => (int) Settings::get( 'quote_above' ),
 			'leadDays'    => (int) Settings::get( 'lead_days' ),
 			'minLeadDays' => (int) Settings::get( 'min_lead_days' ),
@@ -200,12 +205,21 @@ final class Shortcode {
 			'checking'      => __( 'Checking your file…', 'rowdy-crowd' ),
 			/* translators: %s: file name. */
 			'fileOk'        => __( '%s passed our checks.', 'rowdy-crowd' ),
-			'badType'       => __( 'Please upload a PDF, PNG or SVG file.', 'rowdy-crowd' ),
+			'badType'       => __( 'Please upload a PDF, PNG, JPG or SVG file.', 'rowdy-crowd' ),
 			/* translators: %s: size in MB. */
 			'tooBig'        => __( 'That file is larger than %s MB.', 'rowdy-crowd' ),
 			/* translators: 1: artwork size, 2: minimum size. */
 			'lowRes'        => __( 'This artwork is too small to print sharply: %1$s pixels on its longest side, and we need at least %2$s. Please upload a larger version.', 'rowdy-crowd' ),
-			'multiColour'   => __( 'We print in one colour, and this file has several different colours. Please upload a single-colour version (shades of one colour are fine).', 'rowdy-crowd' ),
+			'multiColour'   => __( 'This logo has more than one colour. We print in one colour, so the preview shows it as one. Our team will recreate it in the colour you choose and check it before anything is printed.', 'rowdy-crowd' ),
+			'multiColourShort' => __( 'more than one colour, we will recreate it in your chosen colour', 'rowdy-crowd' ),
+			'searchFonts'   => __( 'Search fonts', 'rowdy-crowd' ),
+			'noFonts'       => __( 'No fonts match that search.', 'rowdy-crowd' ),
+			'doubleSidedRow' => __( 'Double-sided printing', 'rowdy-crowd' ),
+			'doubleBack'    => __( 'Printed on the back too', 'rowdy-crowd' ),
+			'printing'      => __( 'Printing', 'rowdy-crowd' ),
+			'bothSides'     => __( 'Both sides', 'rowdy-crowd' ),
+			'inclPrint'     => __( 'including printing', 'rowdy-crowd' ),
+			'notePrinted'   => __( 'Prices are per glass including printing, ex GST and freight. Clear and white count together.', 'rowdy-crowd' ),
 			'blank'         => __( 'We could not see any artwork. Supply it in a dark colour on a white or transparent background, then choose your print colour.', 'rowdy-crowd' ),
 			'svgRaster'     => __( 'This SVG contains an embedded picture. Please supply vector shapes only, or upload a high resolution PNG.', 'rowdy-crowd' ),
 			'unreadable'    => __( 'We could not open that file. Please try another copy.', 'rowdy-crowd' ),
