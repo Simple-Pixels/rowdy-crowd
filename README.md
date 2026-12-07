@@ -130,6 +130,7 @@ Module hooks are listed in each module's README (e.g. `rowdy_crowd_region`, `row
 | Version | Notes |
 | --- | --- |
 | 0.7.2 | Customiser: CMYK fields moved behind a custom colour swatch. |
+| 0.12.3 | Customiser: "Just want blanks? Click here" link in the footer of the glassware step, to the shop page. |
 | 0.12.2 | Customiser: "Want a custom font? Contact us directly" note under the font list. |
 | 0.12.1 | Customiser: "Print on both sides" switch (extra line priced from the print cost, multiplier setting), and dummy printed prices for the champagne flute and beer schooner. |
 | 0.12.0 | Customiser, from the client's feedback: printed price lists per variation (print included, no separate fee where set; wine tumbler, gin balloon and tiny taster loaded), JPG uploads, multi-colour logos accepted and flagged for staff (background removed from the picture's corners), 48 searchable Google Fonts loaded on demand, white only for the wine tumbler and champagne flute. |

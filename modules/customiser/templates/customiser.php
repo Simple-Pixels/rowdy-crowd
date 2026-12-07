@@ -142,6 +142,7 @@ $rowdy_crowd_steps = array(
 				<p class="rc-custom__message" role="alert" hidden></p>
 				<div class="rc-custom__total"><span><?php esc_html_e( 'Estimated total', 'rowdy-crowd' ); ?></span><strong></strong><small><?php esc_html_e( 'ex GST and freight', 'rowdy-crowd' ); ?></small></div>
 				<div class="rc-custom__nav">
+					<p class="rc-custom__blanks"><?php esc_html_e( 'Just want blanks?', 'rowdy-crowd' ); ?> <a href="<?php echo esc_url( $config['shopUrl'] ); ?>"><?php esc_html_e( 'Click here', 'rowdy-crowd' ); ?></a></p>
 					<button type="button" class="rc-custom__back" data-action="back"><?php esc_html_e( 'Back', 'rowdy-crowd' ); ?></button>
 					<button type="button" class="rc-custom__next" data-action="next"><?php esc_html_e( 'Next', 'rowdy-crowd' ); ?></button>
 				</div>

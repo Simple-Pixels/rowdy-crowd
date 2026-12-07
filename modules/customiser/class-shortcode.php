@@ -159,6 +159,7 @@ final class Shortcode {
 			'nonce'       => wp_create_nonce( 'wp_rest' ),
 			'revise'      => $revise,
 			'quoteUrl'    => $contact ? get_permalink( $contact ) : home_url( '/' ),
+			'shopUrl'     => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' ),
 			'pdfjs'       => self::PDFJS_URL,
 			'text'        => $this->strings(),
 		);

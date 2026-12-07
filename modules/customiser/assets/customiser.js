@@ -69,6 +69,7 @@
 		var canvas = $( '.rc-custom__canvas' );
 		var nextButton = $( '.rc-custom__next' );
 		var backButton = $( '.rc-custom__back' );
+		var blanksLink = $( '.rc-custom__blanks' );
 		var notice = $( '.rc-custom__message' );
 		var approve = $( '.rc-custom__approve' );
 		var dateField = $( '#rc-custom-date' );
@@ -1011,6 +1012,8 @@
 			$( '.rc-custom__total strong' ).textContent = current.needsQuote ? text.requestQuote : money( current.total );
 			$( '.rc-custom__total small' ).hidden = current.needsQuote;
 			backButton.hidden = 0 === state.step;
+			// "Just want blanks?" only makes sense on the first step.
+			blanksLink.hidden = 0 !== state.step;
 			nextButton.textContent = revise ? text.sendRevision : ( state.step < 3 ? text.next : ( current.needsQuote ? text.requestQuote : text.addToCart ) );
 			nextButton.disabled = nextButton.disabled || busy;
 
