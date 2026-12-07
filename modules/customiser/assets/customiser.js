@@ -70,6 +70,7 @@
 		var nextButton = $( '.rc-custom__next' );
 		var backButton = $( '.rc-custom__back' );
 		var blanksLink = $( '.rc-custom__blanks' );
+		var doubleCostLabel = $( '.rc-custom__double-cost' );
 		var notice = $( '.rc-custom__message' );
 		var approve = $( '.rc-custom__approve' );
 		var dateField = $( '#rc-custom-date' );
@@ -142,27 +143,28 @@
 			var fee = feeUnits ? config.printFee * ( config.feePerUnit ? feeUnits : 1 ) : 0;
 
 			// Printing on both sides: the print cost of each line times the multiplier, less the side already priced in.
-			var extra = 0;
-			if ( state.doubleSided ) {
-				var multiplier = Math.max( 1, config.doubleMultiplier );
-				var feeDouble = 0;
+			// Worked out whether or not the switch is on, so the switch can show what it would add.
+			var doubleCost = 0;
+			var multiplier = Math.max( 1, config.doubleMultiplier );
+			var feeDouble = 0;
 
-				lines.forEach( function ( line ) {
-					var cost = printCost( line.glass, line.colour, typeQuantity( line.glass ) );
+			lines.forEach( function ( line ) {
+				var cost = printCost( line.glass, line.colour, typeQuantity( line.glass ) );
 
-					if ( null === cost ) {
-						feeDouble += line.count;
-					} else {
-						extra += line.count * cost * ( multiplier - 1 );
-					}
-				} );
-				if ( feeDouble ) {
-					extra += config.printFee * ( multiplier - 1 ) * ( config.feePerUnit ? feeDouble : 1 );
+				if ( null === cost ) {
+					feeDouble += line.count;
+				} else {
+					doubleCost += line.count * cost * ( multiplier - 1 );
 				}
-				extra = Math.round( extra * 100 ) / 100;
+			} );
+			if ( feeDouble ) {
+				doubleCost += config.printFee * ( multiplier - 1 ) * ( config.feePerUnit ? feeDouble : 1 );
 			}
+			doubleCost = Math.round( doubleCost * 100 ) / 100;
 
-			return { lines: lines, units: units, feeUnits: feeUnits, fee: fee, extra: extra, total: goods + fee + extra, needsQuote: needsQuote };
+			var extra = state.doubleSided ? doubleCost : 0;
+
+			return { lines: lines, units: units, feeUnits: feeUnits, fee: fee, extra: extra, doubleCost: doubleCost, total: goods + fee + extra, needsQuote: needsQuote };
 		}
 
 		/* ---------- Validation ---------- */
@@ -1011,6 +1013,8 @@
 			nextButton.disabled = 2 === state.step && !! problem( 2 );
 			$( '.rc-custom__total strong' ).textContent = current.needsQuote ? text.requestQuote : money( current.total );
 			$( '.rc-custom__total small' ).hidden = current.needsQuote;
+			// What printing on both sides would add to this order, shown beside the switch.
+			doubleCostLabel.textContent = current.doubleCost > 0 && ! current.needsQuote ? '(+' + money( current.doubleCost ) + ')' : '';
 			backButton.hidden = 0 === state.step;
 			// "Just want blanks?" only makes sense on the first step.
 			blanksLink.hidden = 0 !== state.step;
