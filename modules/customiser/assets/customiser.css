@@ -341,6 +341,7 @@
 .rc-custom__switch input:checked + .rc-custom__switch-track::after { translate: 20px 0; }
 .rc-custom__switch input:focus-visible + .rc-custom__switch-track { outline: 3px solid var(--rc-pink); outline-offset: 2px; }
 .rc-custom__switch-text { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.4; }
+.rc-custom__double-cost { font-weight: 400; color: var(--rc-muted); }
 .rc-custom__switch-text small { font-size: 13px; color: var(--rc-muted); }
 .rc-custom--revise .rc-custom__switch { display: none; }
 

@@ -98,7 +98,7 @@ $rowdy_crowd_steps = array(
 				<label class="rc-custom__switch">
 					<input type="checkbox" class="rc-custom__double">
 					<span class="rc-custom__switch-track" aria-hidden="true"></span>
-					<span class="rc-custom__switch-text"><strong><?php esc_html_e( 'Print on both sides', 'rowdy-crowd' ); ?></strong><small><?php esc_html_e( 'The same design on the front and back. The extra cost is added to your total.', 'rowdy-crowd' ); ?></small></span>
+					<span class="rc-custom__switch-text"><strong><?php esc_html_e( 'Print on both sides', 'rowdy-crowd' ); ?> <span class="rc-custom__double-cost"></span></strong><small><?php esc_html_e( 'The same design on the front and back.', 'rowdy-crowd' ); ?></small></span>
 				</label>
 				<p class="rc-custom__alert" data-role="colour-alert" role="alert" hidden></p>
 			</section>
