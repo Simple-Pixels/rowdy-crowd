@@ -78,6 +78,7 @@ $rowdy_crowd_steps = array(
 					<input type="search" class="rc-custom__input rc-custom__font-search" placeholder="<?php esc_attr_e( 'Search fonts', 'rowdy-crowd' ); ?>" aria-label="<?php esc_attr_e( 'Search fonts', 'rowdy-crowd' ); ?>" autocomplete="off">
 					<div class="rc-custom__fonts" role="group" aria-label="<?php esc_attr_e( 'Font', 'rowdy-crowd' ); ?>"></div>
 					<p class="rc-custom__hint rc-custom__nofonts" hidden></p>
+					<p class="rc-custom__hint"><?php esc_html_e( 'Want a custom font?', 'rowdy-crowd' ); ?> <a href="<?php echo esc_url( $config['quoteUrl'] ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Contact us directly', 'rowdy-crowd' ); ?></a></p>
 				</div>
 
 				<span class="rc-custom__label"><?php esc_html_e( 'Print colour', 'rowdy-crowd' ); ?>: <span class="rc-custom__colour-name"></span></span>
